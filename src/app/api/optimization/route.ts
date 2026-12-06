@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 import { calculateMachineSchedule } from "@/lib/packaging-intelligence";
 
 const repriceSchema = z.object({
@@ -47,14 +48,16 @@ export async function GET() {
     }));
 
     return NextResponse.json({
-      openQuotes: openQuotes.map((q) => ({
-        id: q.id,
-        quoteNumber: q.quoteNumber,
-        title: q.title,
-        customerName: q.customer.companyName,
-        totalAmount: q.totalAmount,
-        status: q.status,
-      })),
+      openQuotes: canViewFinancials(session.role)
+        ? openQuotes.map((q) => ({
+            id: q.id,
+            quoteNumber: q.quoteNumber,
+            title: q.title,
+            customerName: q.customer.companyName,
+            totalAmount: q.totalAmount,
+            status: q.status,
+          }))
+        : [],
       machineSchedule,
       deckleJobs,
     });
@@ -69,6 +72,9 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session) return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Toplu fiyat revize yetkiniz yok" }, { status: 403 });
+    }
 
     const body = await req.json();
     const parsed = repriceSchema.safeParse(body);

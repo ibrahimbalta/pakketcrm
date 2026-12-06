@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 
 const customerDecisionSchema = z.object({
   decision: z.enum(["APPROVED", "REVISION_REQUESTED"]),
@@ -39,6 +40,15 @@ export async function POST(
   context: { params: Promise<{ token: string }> }
 ) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`approve:${ip}`, 15, 5 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Çok fazla istek. Lütfen biraz bekleyin." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
+
     const { token } = await context.params;
     const proof = await prisma.artworkProof.findUnique({
       where: { approvalToken: token },
@@ -46,6 +56,14 @@ export async function POST(
 
     if (!proof) {
       return NextResponse.json({ error: "Onay bağlantısı bulunamadı" }, { status: 404 });
+    }
+
+    // Immutable audit trail: once approved, prevent tampering or overwriting
+    if (proof.status === "APPROVED") {
+      return NextResponse.json(
+        { error: "Bu baskı onayı zaten kesinleşmiş ve değiştirilemez" },
+        { status: 409 }
+      );
     }
 
     const body = await req.json();
@@ -74,7 +92,7 @@ export async function POST(
     // If linked to an order waiting at GRAFIK_ONAY, auto-advance to BICAK_KLISE on approval!
     if (parsed.data.decision === "APPROVED" && proof.orderId) {
       await prisma.order.updateMany({
-        where: { id: proof.orderId, productionStage: "GRAFIK_ONAY" },
+        where: { id: proof.orderId, tenantId: proof.tenantId, productionStage: "GRAFIK_ONAY" },
         data: { productionStage: "BICAK_KLISE", status: "IN_PRODUCTION" },
       });
     }

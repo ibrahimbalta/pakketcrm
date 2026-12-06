@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, SESSION_COOKIE_NAME, signSessionToken } from "@/lib/auth";
+import {
+  hashPassword,
+  LOGGED_OUT_COOKIE_NAME,
+  SESSION_COOKIE_NAME,
+  signSessionToken,
+} from "@/lib/auth";
+import { checkRateLimit, getClientIp, validatePasswordStrength } from "@/lib/security";
 
 const registerSchema = z.object({
   companyName: z.string().min(2, "Firma adı gereklidir").max(120),
@@ -28,6 +34,15 @@ function toSlug(name: string): string {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`register:${ip}`, 5, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Çok fazla kayıt denemesi. Lütfen daha sonra tekrar deneyin." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
+
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
@@ -35,6 +50,11 @@ export async function POST(req: NextRequest) {
         { error: "Form doğrulama hatası", details: parsed.error.flatten().fieldErrors },
         { status: 400 }
       );
+    }
+
+    const pwCheck = validatePasswordStrength(parsed.data.password);
+    if (!pwCheck.valid) {
+      return NextResponse.json({ error: pwCheck.reason }, { status: 400 });
     }
 
     const email = parsed.data.email.toLowerCase().trim();
@@ -104,6 +124,13 @@ export async function POST(req: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
+    });
+    res.cookies.set(LOGGED_OUT_COOKIE_NAME, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 0,
     });
 
     return res;

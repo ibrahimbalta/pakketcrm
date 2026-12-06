@@ -27,6 +27,9 @@ export async function GET() {
   try {
     const session = await getSession();
     if (!session) return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    if (session.role !== "ADMIN") {
+      return NextResponse.json({ error: "Ayarlar yalnızca Yönetici rolüne açıktır" }, { status: 403 });
+    }
 
     const [tenant, users, uninvoicedOrders] = await Promise.all([
       prisma.tenant.findUnique({ where: { id: session.tenantId } }),

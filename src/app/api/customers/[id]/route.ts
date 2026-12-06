@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 import { customerSchema } from "@/lib/validations";
 
 export async function GET(
@@ -11,6 +12,9 @@ export async function GET(
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
     }
     const { id } = await context.params;
 
@@ -42,6 +46,9 @@ export async function PATCH(
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
     }
     const { id } = await context.params;
 
@@ -81,6 +88,9 @@ export async function DELETE(
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Bu işlem için yetkiniz yok" }, { status: 403 });
     }
     const { id } = await context.params;
 

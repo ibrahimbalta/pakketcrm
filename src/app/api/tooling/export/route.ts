@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-
-function csvCell(val: string | number | null | undefined): string {
-  const s = String(val ?? "").replace(/"/g, '""');
-  return `"${s}"`;
-}
+import { sanitizeCsvCell as csvCell } from "@/lib/security";
 
 export async function GET() {
   try {

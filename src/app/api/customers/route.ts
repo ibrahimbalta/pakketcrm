@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 import { customerSchema } from "@/lib/validations";
 
 export async function GET(req: NextRequest) {
@@ -8,6 +9,9 @@ export async function GET(req: NextRequest) {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Müşteri listesine erişim yetkiniz yok" }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
@@ -36,6 +40,7 @@ export async function GET(req: NextRequest) {
         },
       },
       orderBy: { createdAt: "desc" },
+      take: 250,
     });
 
     return NextResponse.json({ customers });
@@ -50,6 +55,9 @@ export async function POST(req: NextRequest) {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Müşteri oluşturma yetkiniz yok" }, { status: 403 });
     }
 
     const body = await req.json();

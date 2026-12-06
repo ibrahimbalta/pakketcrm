@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-
-function csvCell(val: string | number | null | undefined): string {
-  const s = String(val ?? "").replace(/"/g, '""');
-  return `"${s}"`;
-}
+import { canViewFinancials } from "@/lib/rbac";
+import { sanitizeCsvCell as csvCell } from "@/lib/security";
 
 export async function GET() {
   try {
     const session = await getSession();
     if (!session) return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Müşteri listesi dışa aktarma yetkiniz yok" }, { status: 403 });
+    }
 
     const customers = await prisma.customer.findMany({
       where: { tenantId: session.tenantId },

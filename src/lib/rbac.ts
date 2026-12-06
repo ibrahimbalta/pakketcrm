@@ -19,15 +19,12 @@ export function canViewSettings(role?: string | null): boolean {
 }
 
 export function canAccessRoute(role: string | undefined | null, href: string): boolean {
-  const r = role || "ADMIN";
-  if (r === "ADMIN") return true;
-  if (r === "SALES") {
-    return ![
-      "/settings",
-      "/inventory",
-    ].includes(href);
+  if (!role) return false;
+  if (role === "ADMIN") return true;
+  if (role === "SALES") {
+    return !["/settings", "/inventory"].includes(href);
   }
-  if (r === "OPERATIONS") {
+  if (role === "OPERATIONS") {
     return [
       "/production",
       "/optimization",
@@ -37,5 +34,11 @@ export function canAccessRoute(role: string | undefined | null, href: string): b
       "/files",
     ].includes(href);
   }
-  return true;
+  // Fail-closed for any unknown role
+  return false;
+}
+
+export function hasRole(role: string | undefined | null, allowed: UserRole[]): boolean {
+  if (!role) return false;
+  return allowed.includes(role as UserRole);
 }

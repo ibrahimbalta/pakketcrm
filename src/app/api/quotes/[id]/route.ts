@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 
 const quotePatchSchema = z.object({
   status: z.enum(["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"]).optional(),
@@ -16,6 +17,9 @@ export async function PATCH(
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Teklif güncelleme yetkiniz yok" }, { status: 403 });
     }
     const { id } = await context.params;
 
@@ -34,6 +38,22 @@ export async function PATCH(
     }
 
     if (parsed.data.convertToOrder) {
+      if (existing.status === "REJECTED" || existing.status === "EXPIRED") {
+        return NextResponse.json(
+          { error: "Reddedilmiş veya süresi dolmuş teklif siparişe dönüştürülemez" },
+          { status: 400 }
+        );
+      }
+
+      const existingOrder = await prisma.order.findFirst({
+        where: { quoteId: existing.id, tenantId: session.tenantId },
+      });
+      if (existingOrder) {
+        return NextResponse.json(
+          { error: "Bu teklif zaten siparişe dönüştürülmüş" },
+          { status: 409 }
+        );
+      }
       const orderCount = await prisma.order.count({ where: { tenantId: session.tenantId } });
       const orderNumber = `SIP-${new Date().getFullYear()}-${String(orderCount + 101).padStart(3, "0")}`;
       const totalQty = existing.items.reduce((sum, i) => sum + i.quantity, 0) || 1000;
@@ -93,6 +113,9 @@ export async function DELETE(
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Teklif silme yetkiniz yok" }, { status: 403 });
     }
     const { id } = await context.params;
 

@@ -2,19 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import {
+  DEMO_TENANT_SLUGS,
   getSession,
+  LOGGED_OUT_COOKIE_NAME,
   SESSION_COOKIE_NAME,
   signSessionToken,
   verifyPassword,
 } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 
 const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string().min(6).max(128),
 });
 
 const switchTenantSchema = z.object({
-  switchTenantSlug: z.string().min(2),
+  switchTenantSlug: z.string().min(2).max(64),
 });
 
 export async function GET() {
@@ -24,7 +27,15 @@ export async function GET() {
       return NextResponse.json({ authenticated: false, user: null, tenants: [] });
     }
 
+    // Prevent tenant enumeration: only return user's own tenant
+    // (plus explicit demo tenants only when currently in a demo tenant and STRICT_AUTH is off)
+    const allowDemoList =
+      process.env.STRICT_AUTH !== "true" && DEMO_TENANT_SLUGS.has(session.tenantSlug);
+
     const tenants = await prisma.tenant.findMany({
+      where: allowDemoList
+        ? { slug: { in: Array.from(DEMO_TENANT_SLUGS) } }
+        : { id: session.tenantId },
       select: { id: true, name: true, slug: true },
       orderBy: { createdAt: "asc" },
     });
@@ -42,13 +53,29 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req);
     const body = await req.json();
 
-    // Demo tenant switcher (for verifying multi-tenant isolation)
+    // Demo tenant switcher — strictly restricted to seeded demo slugs and disabled under STRICT_AUTH
     const switchParsed = switchTenantSchema.safeParse(body);
     if (switchParsed.success) {
+      if (process.env.STRICT_AUTH === "true") {
+        return NextResponse.json(
+          { error: "Firma değiştirme üretim güvenlik modunda kapalıdır" },
+          { status: 403 }
+        );
+      }
+
+      const targetSlug = switchParsed.data.switchTenantSlug.trim().toLowerCase();
+      if (!DEMO_TENANT_SLUGS.has(targetSlug)) {
+        return NextResponse.json(
+          { error: "Yalnızca yetkili demo çalışma alanları arasında geçiş yapılabilir" },
+          { status: 403 }
+        );
+      }
+
       const tenant = await prisma.tenant.findUnique({
-        where: { slug: switchParsed.data.switchTenantSlug },
+        where: { slug: targetSlug },
         include: { users: { orderBy: { createdAt: "asc" }, take: 1 } },
       });
 
@@ -83,10 +110,17 @@ export async function POST(req: NextRequest) {
         path: "/",
         maxAge: 60 * 60 * 24 * 7,
       });
+      res.cookies.set(LOGGED_OUT_COOKIE_NAME, "", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 0,
+      });
       return res;
     }
 
-    // Standard email + password login
+    // Standard email + password login with brute-force rate limiting
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -95,8 +129,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const email = parsed.data.email.toLowerCase().trim();
+    const rate = checkRateLimit(`login:${ip}:${email}`, 10, 5 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Çok fazla başarısız giriş denemesi. Lütfen birkaç dakika sonra tekrar deneyin." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSec) },
+        }
+      );
+    }
+
     const user = await prisma.user.findUnique({
-      where: { email: parsed.data.email.toLowerCase().trim() },
+      where: { email },
       include: { tenant: true },
     });
 
@@ -133,6 +179,13 @@ export async function POST(req: NextRequest) {
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
+    res.cookies.set(LOGGED_OUT_COOKIE_NAME, "", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 0,
+    });
     return res;
   } catch (error) {
     console.error("[AUTH_SESSION_POST]", error instanceof Error ? error.message : "Unknown error");
@@ -142,11 +195,13 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(SESSION_COOKIE_NAME, "", {
+  const cookieOpts = {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 0,
-  });
+  };
+  res.cookies.set(SESSION_COOKIE_NAME, "", { ...cookieOpts, maxAge: 0 });
+  res.cookies.set(LOGGED_OUT_COOKIE_NAME, "1", { ...cookieOpts, maxAge: 60 * 60 * 24 * 7 });
   return res;
 }

@@ -3,10 +3,30 @@ import { cookies } from "next/headers";
 import { prisma } from "./prisma";
 
 export const SESSION_COOKIE_NAME = "pakketcrm_session";
+export const LOGGED_OUT_COOKIE_NAME = "pakketcrm_logged_out";
+export const DEMO_TENANT_SLUGS = new Set(["anadolu-ambalaj", "ege-koli"]);
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
+let warnedMissingSecret = false;
+
 function getAuthSecret(): string {
-  return process.env.AUTH_SECRET || "pakketcrm-dev-fallback-secret-key-32bytes";
+  if (process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 32) {
+    return process.env.AUTH_SECRET;
+  }
+  if (process.env.NODE_ENV === "production") {
+    if (!warnedMissingSecret) {
+      warnedMissingSecret = true;
+      console.warn(
+        "[SECURITY_WARNING] AUTH_SECRET is not set; deriving runtime signing key from environment entropy. Set AUTH_SECRET (>=32 chars) in production."
+      );
+    }
+    const seed = `${process.env.DATABASE_URL || ""}|${process.env.SITE_ID || ""}|${process.env.URL || "pakketcrm"}`;
+    return crypto.createHash("sha256").update(seed).digest("hex");
+  }
+  return crypto
+    .createHash("sha256")
+    .update(`pakketcrm-local-dev-${process.cwd()}`)
+    .digest("hex");
 }
 
 export function hashPassword(password: string): string {
@@ -87,29 +107,38 @@ export interface AuthenticatedContext {
 export async function getSession(): Promise<AuthenticatedContext | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  const payload = verifySessionToken(token);
 
-  if (payload) {
+  // If a session cookie was provided, it MUST be valid — never fall back on tampered/expired tokens
+  if (token) {
+    const payload = verifySessionToken(token);
+    if (!payload) return null;
+
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
       include: { tenant: true },
     });
-    if (user && user.tenantId === payload.tenantId) {
-      return {
-        userId: user.id,
-        tenantId: user.tenantId,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        tenantName: user.tenant.name,
-        tenantSlug: user.tenant.slug,
-      };
-    }
+    if (!user || user.tenantId !== payload.tenantId) return null;
+
+    return {
+      userId: user.id,
+      tenantId: user.tenantId,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      tenantName: user.tenant.name,
+      tenantSlug: user.tenant.slug,
+    };
   }
 
-  // Fallback to default seeded tenant user in demo/local mode when no cookie is set yet
-  // so first-time visitors immediately experience the full SaaS dashboard while
-  // still allowing explicit tenant switching and login/logout.
+  // Never auto-login after explicit logout or when STRICT_AUTH is enabled
+  if (
+    process.env.STRICT_AUTH === "true" ||
+    cookieStore.get(LOGGED_OUT_COOKIE_NAME)?.value === "1"
+  ) {
+    return null;
+  }
+
+  // Demo-mode convenience fallback for first-time visitors evaluating the live demo
   const defaultUser = await prisma.user.findFirst({
     where: { email: "admin@anadoluambalaj.com.tr" },
     include: { tenant: true },

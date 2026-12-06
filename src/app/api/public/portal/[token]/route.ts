@@ -1,28 +1,82 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 
 const reorderSchema = z.object({
   sourceOrderId: z.string().min(1),
 });
 
 export async function GET(
-  _req: NextRequest,
+  req: NextRequest,
   context: { params: Promise<{ token: string }> }
 ) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`portal-get:${ip}`, 30, 5 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Çok fazla istek. Lütfen biraz bekleyin." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
+
     const { token } = await context.params;
+    // Strict field projection: never expose estimatedCost, wasteRate, creditLimit, overdueBalance, or internal notes
     const customer = await prisma.customer.findUnique({
       where: { portalToken: token },
-      include: {
+      select: {
+        id: true,
+        companyName: true,
+        contactName: true,
+        email: true,
+        city: true,
         tenant: { select: { name: true, phone: true, email: true } },
         orders: {
           orderBy: { createdAt: "desc" },
           take: 12,
-          include: { dieTooling: { select: { code: true } } },
+          select: {
+            id: true,
+            orderNumber: true,
+            title: true,
+            status: true,
+            productionStage: true,
+            totalAmount: true,
+            quantity: true,
+            shippedQuantity: true,
+            category: true,
+            dueDate: true,
+            trackingCode: true,
+            createdAt: true,
+            dieTooling: { select: { code: true } },
+          },
         },
-        quotes: { orderBy: { createdAt: "desc" }, take: 8 },
-        artworkProofs: { orderBy: { createdAt: "desc" }, take: 8 },
+        quotes: {
+          orderBy: { createdAt: "desc" },
+          take: 8,
+          select: {
+            id: true,
+            quoteNumber: true,
+            title: true,
+            status: true,
+            totalAmount: true,
+            validUntil: true,
+            createdAt: true,
+          },
+        },
+        artworkProofs: {
+          orderBy: { createdAt: "desc" },
+          take: 8,
+          select: {
+            id: true,
+            title: true,
+            version: true,
+            status: true,
+            approvalToken: true,
+            approvedAt: true,
+            createdAt: true,
+          },
+        },
       },
     });
 
@@ -43,9 +97,19 @@ export async function POST(
   context: { params: Promise<{ token: string }> }
 ) {
   try {
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(`portal-post:${ip}`, 10, 5 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Çok fazla tekrar sipariş isteği. Lütfen biraz bekleyin." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
+
     const { token } = await context.params;
     const customer = await prisma.customer.findUnique({
       where: { portalToken: token },
+      select: { id: true, tenantId: true },
     });
     if (!customer) {
       return NextResponse.json({ error: "Portal bulunamadı" }, { status: 404 });
@@ -58,7 +122,11 @@ export async function POST(
     }
 
     const source = await prisma.order.findFirst({
-      where: { id: parsed.data.sourceOrderId, customerId: customer.id, tenantId: customer.tenantId },
+      where: {
+        id: parsed.data.sourceOrderId,
+        customerId: customer.id,
+        tenantId: customer.tenantId,
+      },
     });
     if (!source) {
       return NextResponse.json({ error: "Kaynak sipariş bulunamadı" }, { status: 404 });
@@ -85,6 +153,17 @@ export async function POST(
         category: source.category,
         dueDate,
         notes: `Müşteri portalından (${source.orderNumber} referansıyla) oluşturuldu.`,
+      },
+      select: {
+        id: true,
+        orderNumber: true,
+        title: true,
+        status: true,
+        productionStage: true,
+        totalAmount: true,
+        quantity: true,
+        category: true,
+        dueDate: true,
       },
     });
 

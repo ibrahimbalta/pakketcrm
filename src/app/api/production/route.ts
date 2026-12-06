@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 
 const PRODUCTION_STAGES = [
   "GRAFIK_ONAY",
@@ -55,7 +56,16 @@ export async function GET() {
       orderBy: { dueDate: "asc" },
     });
 
-    return NextResponse.json({ orders });
+    const safeOrders = canViewFinancials(session.role)
+      ? orders
+      : orders.map((o) => ({
+          ...o,
+          totalAmount: 0,
+          estimatedCost: 0,
+          customer: { ...o.customer, overdueBalance: 0 },
+        }));
+
+    return NextResponse.json({ orders: safeOrders });
   } catch (error) {
     console.error("[PRODUCTION_GET]", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Üretim verileri alınamadı" }, { status: 500 });
@@ -116,6 +126,9 @@ export async function POST(req: NextRequest) {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Tekrar sipariş oluşturma yetkiniz yok" }, { status: 403 });
     }
 
     const body = await req.json();

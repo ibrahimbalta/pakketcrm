@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 import { customerSchema } from "@/lib/validations";
+
+const MAX_CSV_BYTES = 2 * 1024 * 1024; // 2 MB
 
 function parseCsvLines(text: string): string[][] {
   const cleaned = text.replace(/^\uFEFF/, "").trim();
@@ -19,11 +22,17 @@ export async function POST(req: NextRequest) {
   try {
     const session = await getSession();
     if (!session) return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Toplu müşteri aktarma yetkiniz yok" }, { status: 403 });
+    }
 
     const formData = await req.formData();
     const file = formData.get("file");
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "CSV dosyası bulunamadı" }, { status: 400 });
+    }
+    if (file.size > MAX_CSV_BYTES) {
+      return NextResponse.json({ error: "CSV dosyası en fazla 2 MB olabilir" }, { status: 400 });
     }
 
     const text = await file.text();

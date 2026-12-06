@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 import { orderStatusUpdateSchema } from "@/lib/validations";
 
 export async function GET(
@@ -25,7 +26,11 @@ export async function GET(
       return NextResponse.json({ error: "Sipariş bulunamadı" }, { status: 404 });
     }
 
-    return NextResponse.json({ order });
+    const safeOrder = canViewFinancials(session.role)
+      ? order
+      : { ...order, totalAmount: 0, estimatedCost: 0 };
+
+    return NextResponse.json({ order: safeOrder });
   } catch (error) {
     console.error("[ORDER_GET]", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Sipariş alınamadı" }, { status: 500 });
@@ -87,6 +92,9 @@ export async function DELETE(
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Sipariş silme yetkiniz yok" }, { status: 403 });
     }
     const { id } = await context.params;
 

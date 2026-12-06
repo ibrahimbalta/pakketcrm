@@ -3,6 +3,8 @@ import path from "path";
 import fs from "fs/promises";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { hasRole } from "@/lib/rbac";
+import { sanitizeDownloadFilename } from "@/lib/security";
 
 export async function GET(
   _req: NextRequest,
@@ -35,7 +37,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": attachment.mimeType,
-        "Content-Disposition": `inline; filename="${encodeURIComponent(attachment.originalName)}"`,
+        "Content-Disposition": `inline; filename="${encodeURIComponent(sanitizeDownloadFilename(attachment.originalName))}"`,
         "Cache-Control": "private, max-age=300",
         "X-Content-Type-Options": "nosniff",
       },
@@ -62,6 +64,9 @@ export async function DELETE(
     });
     if (!attachment) {
       return NextResponse.json({ error: "Dosya bulunamadı" }, { status: 404 });
+    }
+    if (!hasRole(session.role, ["ADMIN", "SALES"]) && attachment.uploadedById !== session.userId) {
+      return NextResponse.json({ error: "Bu dosyayı silme yetkiniz yok" }, { status: 403 });
     }
 
     const safeName = path.basename(attachment.storedName);

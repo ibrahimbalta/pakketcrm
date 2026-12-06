@@ -3,6 +3,7 @@ import { format, startOfMonth, subMonths } from "date-fns";
 import { tr } from "date-fns/locale";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials, canViewProfitability } from "@/lib/rbac";
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
   PENDING: "Beklemede",
@@ -26,6 +27,9 @@ export async function GET() {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Yönetici özetine erişim yetkiniz yok" }, { status: 403 });
     }
 
     const { tenantId } = session;
@@ -239,7 +243,7 @@ export async function GET() {
         totalQuotesCount: quotes.length,
         activeCustomersCount,
         totalCustomersCount: customers.length,
-        netMarginPct,
+        netMarginPct: canViewProfitability(session.role) ? netMarginPct : 0,
         avgWasteRate,
         pendingProofsCount,
         overdueSamplesCount,

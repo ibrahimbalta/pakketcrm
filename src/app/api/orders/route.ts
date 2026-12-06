@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { canViewFinancials } from "@/lib/rbac";
 import { orderSchema } from "@/lib/validations";
 
 export async function GET(req: NextRequest) {
@@ -23,9 +24,14 @@ export async function GET(req: NextRequest) {
         quote: { select: { id: true, quoteNumber: true } },
       },
       orderBy: { createdAt: "desc" },
+      take: 200,
     });
 
-    return NextResponse.json({ orders });
+    const sanitizedOrders = canViewFinancials(session.role)
+      ? orders
+      : orders.map((o) => ({ ...o, totalAmount: 0, estimatedCost: 0 }));
+
+    return NextResponse.json({ orders: sanitizedOrders });
   } catch (error) {
     console.error("[ORDERS_GET]", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Siparişler alınamadı" }, { status: 500 });
@@ -37,6 +43,9 @@ export async function POST(req: NextRequest) {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ error: "Yetkisiz erişim" }, { status: 401 });
+    }
+    if (!canViewFinancials(session.role)) {
+      return NextResponse.json({ error: "Sipariş oluşturma yetkiniz yok" }, { status: 403 });
     }
 
     const body = await req.json();
@@ -54,6 +63,16 @@ export async function POST(req: NextRequest) {
     });
     if (!customer) {
       return NextResponse.json({ error: "Seçilen müşteri bulunamadı" }, { status: 404 });
+    }
+
+    // Verify optional quoteId belongs to same tenant (prevent cross-tenant IDOR)
+    if (parsed.data.quoteId) {
+      const quote = await prisma.quote.findFirst({
+        where: { id: parsed.data.quoteId, tenantId: session.tenantId },
+      });
+      if (!quote) {
+        return NextResponse.json({ error: "Seçilen teklif bulunamadı" }, { status: 403 });
+      }
     }
 
     const count = await prisma.order.count({ where: { tenantId: session.tenantId } });

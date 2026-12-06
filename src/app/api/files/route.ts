@@ -5,6 +5,7 @@ import crypto from "crypto";
 import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { sanitizeDownloadFilename, validateFileMagicBytes } from "@/lib/security";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_MIME_TYPES = new Set([
@@ -88,7 +89,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate relational IDs belong to current tenant
+    // Validate ALL relational IDs belong to current tenant (prevent cross-tenant IDOR linking)
     if (customerId) {
       const cust = await prisma.customer.findFirst({
         where: { id: customerId, tenantId: session.tenantId },
@@ -97,8 +98,31 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Geçersiz müşteri referansı" }, { status: 403 });
       }
     }
+    if (quoteId) {
+      const quote = await prisma.quote.findFirst({
+        where: { id: quoteId, tenantId: session.tenantId },
+      });
+      if (!quote) {
+        return NextResponse.json({ error: "Geçersiz teklif referansı" }, { status: 403 });
+      }
+    }
+    if (orderId) {
+      const order = await prisma.order.findFirst({
+        where: { id: orderId, tenantId: session.tenantId },
+      });
+      if (!order) {
+        return NextResponse.json({ error: "Geçersiz sipariş referansı" }, { status: 403 });
+      }
+    }
 
     const rawBuffer = Buffer.from(await file.arrayBuffer());
+    const magicCheck = validateFileMagicBytes(rawBuffer, file.type);
+    if (!magicCheck.valid) {
+      return NextResponse.json(
+        { error: magicCheck.reason || "Geçersiz dosya içeriği" },
+        { status: 400 }
+      );
+    }
     const storageDir = getStorageDir(session.tenantId);
     await fs.mkdir(storageDir, { recursive: true });
 
@@ -129,7 +153,7 @@ export async function POST(req: NextRequest) {
         customerId,
         quoteId,
         orderId,
-        originalName: file.name.slice(0, 180),
+        originalName: sanitizeDownloadFilename(file.name),
         storedName,
         mimeType: finalMime,
         sizeBytes: finalBuffer.byteLength,
