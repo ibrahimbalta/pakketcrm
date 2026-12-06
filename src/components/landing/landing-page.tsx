@@ -120,16 +120,16 @@ export function LandingPage() {
   }, [locale]);
 
   return (
-    <div className="min-h-screen bg-bg text-ink selection:bg-secondary/20">
+    <div className="min-h-screen bg-background text-foreground selection:bg-secondary/20">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-card/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
               <Box className="h-5 w-5" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-base font-extrabold tracking-tight text-ink">
+              <span className="text-base font-extrabold tracking-tight text-foreground">
                 PAKKET<span className="text-secondary">CRM</span>
               </span>
               <Badge variant="secondary" className="hidden sm:inline-flex text-[10px]">
@@ -138,17 +138,17 @@ export function LandingPage() {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-6 text-sm font-medium text-muted lg:flex">
-            <a href="#modules" className="transition-colors hover:text-ink">
+          <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground lg:flex">
+            <a href="#modules" className="transition-colors hover:text-foreground">
               {t.navModules}
             </a>
-            <a href="#roi" className="transition-colors hover:text-ink">
+            <a href="#roi" className="transition-colors hover:text-foreground">
               {t.navRoi}
             </a>
-            <a href="#workflow" className="transition-colors hover:text-ink">
+            <a href="#workflow" className="transition-colors hover:text-foreground">
               {t.navWorkflow}
             </a>
-            <a href="#pricing" className="transition-colors hover:text-ink">
+            <a href="#pricing" className="transition-colors hover:text-foreground">
               {t.navPricing}
             </a>
             <Link
@@ -197,45 +197,45 @@ export function LandingPage() {
       <Drawer.Root open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <Drawer.Portal>
           <Drawer.Overlay className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px]" />
-          <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl border-t border-border bg-surface p-5 pb-8 outline-none">
+          <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl border-t border-border bg-card p-5 pb-8 outline-none">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-border" />
             <div className="mb-4 flex items-center justify-between">
-              <span className="text-sm font-bold text-ink">PAKKETCRM</span>
+              <span className="text-sm font-bold text-foreground">PAKKETCRM</span>
               <LanguageSwitcher />
             </div>
             <div className="flex flex-col gap-2">
               <a
                 href="#modules"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-bg"
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-background"
               >
                 {t.navModules}
               </a>
               <a
                 href="#roi"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-bg"
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-background"
               >
                 {t.navRoi}
               </a>
               <a
                 href="#workflow"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-bg"
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-background"
               >
                 {t.navWorkflow}
               </a>
               <a
                 href="#pricing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-bg"
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-background"
               >
                 {t.navPricing}
               </a>
               <Link
                 href="/portal/demo-bozkurt-portal"
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary hover:bg-bg"
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-secondary hover:bg-background"
               >
                 {t.navPortal}
               </Link>
@@ -253,7 +253,7 @@ export function LandingPage() {
       </Drawer.Root>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-border/70 bg-gradient-to-b from-surface via-bg to-bg pt-12 pb-16 lg:pt-20 lg:pb-24">
+      <section className="relative overflow-hidden border-b border-border/70 bg-gradient-to-b from-card via-background to-background pt-12 pb-16 lg:pt-20 lg:pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <motion.div
@@ -267,14 +267,14 @@ export function LandingPage() {
                 {t.heroPill}
               </div>
 
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
                 {t.heroTitle1}{" "}
                 <span className="bg-gradient-to-r from-primary via-secondary to-sky-500 bg-clip-text text-transparent">
                   {t.heroTitleAccent}
                 </span>
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {t.heroSubtitle}
               </p>
 
@@ -293,7 +293,7 @@ export function LandingPage() {
                 </Button>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-muted">
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-4 w-4 text-success" />
                   {t.trust1}
@@ -316,7 +316,7 @@ export function LandingPage() {
               transition={{ duration: 0.55, delay: 0.1 }}
               className="lg:col-span-5"
             >
-              <Card className="overflow-hidden border-primary/20 bg-surface shadow-xl">
+              <Card className="overflow-hidden border-primary/20 bg-card shadow-xl">
                 <div className="flex items-center justify-between border-b border-border bg-primary px-5 py-3.5 text-white">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -330,41 +330,41 @@ export function LandingPage() {
                 </div>
                 <CardContent className="space-y-5 p-5">
                   <div className="grid grid-cols-3 gap-2.5">
-                    <div className="rounded-xl border border-border bg-bg p-3">
-                      <p className="text-[10px] font-semibold uppercase text-muted">
+                    <div className="rounded-xl border border-border bg-background p-3">
+                      <p className="text-[10px] font-semibold uppercase text-muted-foreground">
                         {heroMetrics.trimLabel}
                       </p>
                       <p className="mt-1 text-lg font-extrabold text-success">3.8%</p>
-                      <p className="text-[10px] text-muted line-through">12.4%</p>
+                      <p className="text-[10px] text-muted-foreground line-through">12.4%</p>
                     </div>
-                    <div className="rounded-xl border border-border bg-bg p-3">
-                      <p className="text-[10px] font-semibold uppercase text-muted">
+                    <div className="rounded-xl border border-border bg-background p-3">
+                      <p className="text-[10px] font-semibold uppercase text-muted-foreground">
                         {heroMetrics.quoteLabel}
                       </p>
                       <p className="mt-1 text-lg font-extrabold text-secondary">2 dk</p>
-                      <p className="text-[10px] text-muted line-through">20 dk</p>
+                      <p className="text-[10px] text-muted-foreground line-through">20 dk</p>
                     </div>
-                    <div className="rounded-xl border border-border bg-bg p-3">
-                      <p className="text-[10px] font-semibold uppercase text-muted">
+                    <div className="rounded-xl border border-border bg-background p-3">
+                      <p className="text-[10px] font-semibold uppercase text-muted-foreground">
                         {heroMetrics.misprintLabel}
                       </p>
-                      <p className="mt-1 text-lg font-extrabold text-ink">0%</p>
+                      <p className="mt-1 text-lg font-extrabold text-foreground">0%</p>
                       <p className="text-[10px] text-success font-semibold">QR + Proof</p>
                     </div>
                   </div>
 
                   <div>
-                    <p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">
+                    <p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       {heroMetrics.stationTitle}
                     </p>
                     <div className="space-y-3">
                       {heroMetrics.stations.map((st) => (
                         <div key={st.name}>
                           <div className="mb-1 flex items-center justify-between text-xs">
-                            <span className="font-semibold text-ink">{st.name}</span>
-                            <span className="font-mono text-muted">{st.count} iş · %{st.pct}</span>
+                            <span className="font-semibold text-foreground">{st.name}</span>
+                            <span className="font-mono text-muted-foreground">{st.count} iş · %{st.pct}</span>
                           </div>
-                          <div className="h-2 overflow-hidden rounded-full bg-bg">
+                          <div className="h-2 overflow-hidden rounded-full bg-background">
                             <div
                               className="h-full rounded-full bg-gradient-to-r from-primary to-secondary"
                               style={{ width: `${st.pct}%` }}
@@ -403,25 +403,25 @@ export function LandingPage() {
             <Badge variant="outline" className="mb-3">
               {t.problemEyebrow}
             </Badge>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               {t.problemTitle}
             </h2>
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {/* Old Way */}
-            <Card className="border-danger/25 bg-danger/5">
+            <Card className="border-destructive/25 bg-destructive/5">
               <CardContent className="p-6 sm:p-8">
                 <div className="mb-5 flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-danger/15 text-danger">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-destructive/15 text-destructive">
                     <XCircle className="h-5 w-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-ink">{t.problemOldTitle}</h3>
+                  <h3 className="text-lg font-bold text-foreground">{t.problemOldTitle}</h3>
                 </div>
                 <ul className="space-y-3.5">
                   {t.oldPoints.map((pt) => (
-                    <li key={pt} className="flex items-start gap-3 text-sm text-ink/90">
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+                    <li key={pt} className="flex items-start gap-3 text-sm text-foreground/90">
+                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -436,11 +436,11 @@ export function LandingPage() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/15 text-success">
                     <CheckCircle2 className="h-5 w-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-ink">{t.problemNewTitle}</h3>
+                  <h3 className="text-lg font-bold text-foreground">{t.problemNewTitle}</h3>
                 </div>
                 <ul className="space-y-3.5">
                   {t.newPoints.map((pt) => (
-                    <li key={pt} className="flex items-start gap-3 text-sm font-medium text-ink">
+                    <li key={pt} className="flex items-start gap-3 text-sm font-medium text-foreground">
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                       <span>{pt}</span>
                     </li>
@@ -453,24 +453,24 @@ export function LandingPage() {
       </section>
 
       {/* Interactive ROI Calculator */}
-      <section id="roi" className="border-y border-border bg-surface py-16 lg:py-20">
+      <section id="roi" className="border-y border-border bg-card py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="secondary" className="mb-3 gap-1.5">
               <Calculator className="h-3.5 w-3.5" />
               {t.roiEyebrow}
             </Badge>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               {t.roiTitle}
             </h2>
-            <p className="mt-3 text-sm text-muted sm:text-base">{t.roiSub}</p>
+            <p className="mt-3 text-sm text-muted-foreground sm:text-base">{t.roiSub}</p>
           </div>
 
-          <div className="mt-10 grid items-center gap-8 rounded-3xl border border-border bg-bg p-6 sm:p-10 lg:grid-cols-12">
+          <div className="mt-10 grid items-center gap-8 rounded-3xl border border-border bg-background p-6 sm:p-10 lg:grid-cols-12">
             <div className="space-y-7 lg:col-span-7">
               <div>
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="roi-spend" className="font-semibold text-ink">
+                  <label htmlFor="roi-spend" className="font-semibold text-foreground">
                     {t.roiSpendLabel}
                   </label>
                   <span className="rounded-lg bg-primary/10 px-3 py-1 font-mono text-sm font-bold text-primary dark:text-sky-300">
@@ -491,7 +491,7 @@ export function LandingPage() {
 
               <div>
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <label htmlFor="roi-orders" className="font-semibold text-ink">
+                  <label htmlFor="roi-orders" className="font-semibold text-foreground">
                     {t.roiOrdersLabel}
                   </label>
                   <span className="rounded-lg bg-secondary/10 px-3 py-1 font-mono text-sm font-bold text-secondary">
@@ -553,10 +553,10 @@ export function LandingPage() {
             <Badge variant="outline" className="mb-3">
               {t.modulesEyebrow}
             </Badge>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               {t.modulesTitle}
             </h2>
-            <p className="mt-3 text-sm text-muted sm:text-base">{t.modulesSub}</p>
+            <p className="mt-3 text-sm text-muted-foreground sm:text-base">{t.modulesSub}</p>
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -574,10 +574,10 @@ export function LandingPage() {
                           {feat.tag}
                         </Badge>
                       </div>
-                      <h3 className="text-lg font-bold text-ink group-hover:text-secondary transition-colors">
+                      <h3 className="text-lg font-bold text-foreground group-hover:text-secondary transition-colors">
                         {feat.title}
                       </h3>
-                      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{feat.desc}</p>
+                      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{feat.desc}</p>
                       <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-secondary">
                         {t.openModule}
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -592,13 +592,13 @@ export function LandingPage() {
       </section>
 
       {/* 4-Step Workflow */}
-      <section id="workflow" className="border-y border-border bg-surface py-16 lg:py-20">
+      <section id="workflow" className="border-y border-border bg-card py-16 lg:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <Badge variant="outline" className="mb-3">
               {t.workflowEyebrow}
             </Badge>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               {t.workflowTitle}
             </h2>
           </div>
@@ -607,13 +607,13 @@ export function LandingPage() {
             {t.workflowSteps.map((ws) => (
               <div
                 key={ws.step}
-                className="relative rounded-2xl border border-border bg-bg p-6"
+                className="relative rounded-2xl border border-border bg-background p-6"
               >
                 <span className="font-mono text-3xl font-extrabold text-secondary/35">
                   {ws.step}
                 </span>
-                <h3 className="mt-3 text-base font-bold text-ink">{ws.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{ws.desc}</p>
+                <h3 className="mt-3 text-base font-bold text-foreground">{ws.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{ws.desc}</p>
               </div>
             ))}
           </div>
@@ -627,7 +627,7 @@ export function LandingPage() {
             <Badge variant="outline" className="mb-3">
               {t.pricingEyebrow}
             </Badge>
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
               {t.pricingTitle}
             </h2>
           </div>
@@ -638,8 +638,8 @@ export function LandingPage() {
                 key={plan.name}
                 className={
                   plan.highlighted
-                    ? "relative border-2 border-secondary bg-surface shadow-xl"
-                    : "border-border bg-surface"
+                    ? "relative border-2 border-secondary bg-card shadow-xl"
+                    : "border-border bg-card"
                 }
               >
                 {plan.highlighted && (
@@ -650,15 +650,15 @@ export function LandingPage() {
                   </div>
                 )}
                 <CardContent className="flex h-full flex-col p-6 sm:p-8">
-                  <h3 className="text-lg font-bold text-ink">{plan.name}</h3>
-                  <p className="mt-1 text-xs text-muted">{plan.desc}</p>
+                  <h3 className="text-lg font-bold text-foreground">{plan.name}</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">{plan.desc}</p>
                   <div className="mt-5 flex items-baseline gap-1">
-                    <span className="text-3xl font-extrabold text-ink">{plan.price}</span>
-                    <span className="text-sm text-muted">{plan.period}</span>
+                    <span className="text-3xl font-extrabold text-foreground">{plan.price}</span>
+                    <span className="text-sm text-muted-foreground">{plan.period}</span>
                   </div>
                   <ul className="mt-6 flex-1 space-y-3">
                     {plan.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2.5 text-sm text-ink/90">
+                      <li key={f} className="flex items-start gap-2.5 text-sm text-foreground/90">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                         <span>{f}</span>
                       </li>
@@ -679,17 +679,17 @@ export function LandingPage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="border-t border-border bg-surface py-16">
+      <section className="border-t border-border bg-card py-16">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-center text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+          <h2 className="text-center text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
             {t.faqTitle}
           </h2>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {t.faqs.map((faq) => (
-              <Card key={faq.q} className="bg-bg">
+              <Card key={faq.q} className="bg-background">
                 <CardContent className="p-5">
-                  <h3 className="text-sm font-bold text-ink">{faq.q}</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted">{faq.a}</p>
+                  <h3 className="text-sm font-bold text-foreground">{faq.q}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{faq.a}</p>
                 </CardContent>
               </Card>
             ))}
@@ -732,7 +732,7 @@ export function LandingPage() {
       </section>
 
       {/* Enterprise Multi-Column Footer */}
-      <footer className="border-t border-border bg-surface pt-14 pb-28 sm:pb-10">
+      <footer className="border-t border-border bg-card pt-14 pb-28 sm:pb-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
             {/* Brand & Positioning */}
@@ -742,7 +742,7 @@ export function LandingPage() {
                   <Box className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="text-base font-extrabold tracking-tight text-ink">
+                  <span className="text-base font-extrabold tracking-tight text-foreground">
                     PAKKET<span className="text-secondary">CRM</span>
                   </span>
                   <span className="ml-2 rounded-md bg-secondary/10 px-1.5 py-0.5 text-[10px] font-bold text-secondary">
@@ -751,7 +751,7 @@ export function LandingPage() {
                 </div>
               </Link>
 
-              <p className="text-xs leading-relaxed text-muted max-w-sm">
+              <p className="text-xs leading-relaxed text-muted-foreground max-w-sm">
                 {locale === "en"
                   ? "The all-in-one B2B CRM, 3D FEFCO costing, roll deckle optimization, and 7-station production platform built exclusively for packaging manufacturers."
                   : locale === "de"
@@ -760,7 +760,7 @@ export function LandingPage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-[11px] font-medium text-ink">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-foreground">
                   <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
                   {locale === "en"
                     ? "All Systems Operational"
@@ -768,7 +768,7 @@ export function LandingPage() {
                       ? "Alle Systeme aktiv"
                       : "Tüm Sistemler Aktif"}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-bg px-2.5 py-1 text-[11px] font-medium text-muted">
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
                   <ShieldCheck className="h-3.5 w-3.5 text-success" />
                   KVKK · GDPR · SSL
                 </span>
@@ -777,10 +777,10 @@ export function LandingPage() {
 
             {/* Product Modules */}
             <div className="lg:col-span-3 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 {locale === "en" ? "Platform Modules" : locale === "de" ? "Plattform-Module" : "Platform Modülleri"}
               </h3>
-              <ul className="space-y-2 text-xs text-muted">
+              <ul className="space-y-2 text-xs text-muted-foreground">
                 <li>
                   <Link href="/calculator" className="hover:text-secondary transition-colors">
                     {DICTIONARIES[locale].nav.calculator}
@@ -816,10 +816,10 @@ export function LandingPage() {
 
             {/* Industry Solutions */}
             <div className="lg:col-span-2 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 {locale === "en" ? "Solutions" : locale === "de" ? "Lösungen" : "Çözümler"}
               </h3>
-              <ul className="space-y-2 text-xs text-muted">
+              <ul className="space-y-2 text-xs text-muted-foreground">
                 <li>
                   <a href="#roi" className="hover:text-secondary transition-colors">
                     {t.navRoi}
@@ -850,10 +850,10 @@ export function LandingPage() {
 
             {/* Quick Start & Contact */}
             <div className="lg:col-span-3 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 {locale === "en" ? "Get Started & Contact" : locale === "de" ? "Start & Kontakt" : "Hızlı Erişim & İletişim"}
               </h3>
-              <ul className="space-y-2 text-xs text-muted">
+              <ul className="space-y-2 text-xs text-muted-foreground">
                 <li>
                   <Link href="/dashboard" className="font-semibold text-secondary hover:underline">
                     {t.openPanelBtn} →
@@ -869,8 +869,8 @@ export function LandingPage() {
                     {t.loginBtn}
                   </Link>
                 </li>
-                <li className="pt-1 text-ink font-medium">info@pakketcrm.com</li>
-                <li className="text-[11px] text-muted">
+                <li className="pt-1 text-foreground font-medium">info@pakketcrm.com</li>
+                <li className="text-[11px] text-muted-foreground">
                   {locale === "en"
                     ? "Istanbul · Frankfurt Cloud (EU-Central)"
                     : locale === "de"
@@ -885,7 +885,7 @@ export function LandingPage() {
           </div>
 
           {/* Bottom Copyright Bar */}
-          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
             <p>
               © {new Date().getFullYear()} PAKKETCRM.{" "}
               {locale === "en"
@@ -895,13 +895,13 @@ export function LandingPage() {
                   : "Tüm hakları saklıdır."}
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <Link href="/settings" className="hover:text-ink transition-colors">
+              <Link href="/settings" className="hover:text-foreground transition-colors">
                 {locale === "en" ? "Privacy & Security" : locale === "de" ? "Datenschutz" : "Gizlilik & KVKK"}
               </Link>
-              <Link href="/settings" className="hover:text-ink transition-colors">
+              <Link href="/settings" className="hover:text-foreground transition-colors">
                 {locale === "en" ? "Terms of Service" : locale === "de" ? "AGB" : "Kullanım Koşulları"}
               </Link>
-              <a href="#modules" className="hover:text-ink transition-colors">
+              <a href="#modules" className="hover:text-foreground transition-colors">
                 {t.navModules}
               </a>
             </div>
@@ -910,7 +910,7 @@ export function LandingPage() {
       </footer>
 
       {/* Mobile Sticky Bottom CTA */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-surface/95 p-3 backdrop-blur-md sm:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-card/95 p-3 backdrop-blur-md sm:hidden">
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm" className="flex-1">
             <Link href="/calculator">3D & FEFCO</Link>
