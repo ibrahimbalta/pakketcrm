@@ -15,7 +15,11 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 
 function getStorageDir(tenantId: string): string {
-  return path.join(process.cwd(), "storage", tenantId);
+  const baseDir =
+    process.env.NETLIFY || process.env.VERCEL
+      ? path.join("/tmp", "pakketcrm-storage")
+      : path.join(process.cwd(), "storage");
+  return path.join(baseDir, tenantId);
 }
 
 export async function GET(req: NextRequest) {

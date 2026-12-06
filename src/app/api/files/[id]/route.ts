@@ -24,7 +24,11 @@ export async function GET(
 
     // Prevent path traversal
     const safeName = path.basename(attachment.storedName);
-    const filePath = path.join(process.cwd(), "storage", session.tenantId, safeName);
+    const baseDir =
+      process.env.NETLIFY || process.env.VERCEL
+        ? path.join("/tmp", "pakketcrm-storage")
+        : path.join(process.cwd(), "storage");
+    const filePath = path.join(baseDir, session.tenantId, safeName);
 
     const data = await fs.readFile(filePath);
     return new NextResponse(new Uint8Array(data), {
@@ -61,7 +65,11 @@ export async function DELETE(
     }
 
     const safeName = path.basename(attachment.storedName);
-    const filePath = path.join(process.cwd(), "storage", session.tenantId, safeName);
+    const baseDir =
+      process.env.NETLIFY || process.env.VERCEL
+        ? path.join("/tmp", "pakketcrm-storage")
+        : path.join(process.cwd(), "storage");
+    const filePath = path.join(baseDir, session.tenantId, safeName);
     await fs.unlink(filePath).catch(() => {});
     await prisma.attachment.delete({ where: { id: attachment.id } });
 
