@@ -1,0 +1,23 @@
+# Firebase App Hosting configuration for PAKKETCRM (Next.js 15 + Prisma)
+runConfig:
+  cpu: 1
+  memoryMiB: 1024
+  minInstances: 0
+  maxInstances: 10
+  concurrency: 80
+
+env:
+  - variable: NODE_ENV
+    value: production
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: DATABASE_URL
+    value: "file:./dev.db"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: AUTH_SECRET
+    value: "pakketcrm-change-this-in-firebase-secret-manager"
+    availability:
+      - RUNTIME

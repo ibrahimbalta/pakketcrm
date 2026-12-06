@@ -1,0 +1,15 @@
+{
+  "apphosting": {
+    "backendId": "pakketcrm",
+    "rootDir": "/",
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".next",
+      "storage",
+      "e2e",
+      "firebase-debug.log",
+      "firebase-debug.*.log"
+    ]
+  }
+}
