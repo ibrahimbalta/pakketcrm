@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   serverExternalPackages: ["sharp", "@react-pdf/renderer", "pdfkit", "@prisma/client"],
+  outputFileTracingIncludes: {
+    "/*": [
+      "./node_modules/pdfkit/js/standard-fonts/**/*",
+      "./node_modules/pdfkit/js/data/**/*",
+    ],
+  },
   headers: async () => [
     {
       source: "/(.*)",
