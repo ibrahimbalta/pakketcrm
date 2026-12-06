@@ -23,6 +23,17 @@ function daysFromNow(days: number): Date {
 }
 
 async function main() {
+  console.log("Checking PAKKETCRM database seed status...");
+
+  // Idempotent guard: never wipe live production data on subsequent deploys
+  const existingTenant = await prisma.tenant.findUnique({
+    where: { slug: "anadolu-ambalaj" },
+  });
+  if (existingTenant) {
+    console.log("Database already seeded — preserving existing live data.");
+    return;
+  }
+
   console.log("Seeding PAKKETCRM database...");
 
   await prisma.attachment.deleteMany();
