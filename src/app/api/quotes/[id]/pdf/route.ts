@@ -1,11 +1,10 @@
 import React from "react";
 import { NextRequest, NextResponse } from "next/server";
-import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
+import type { DocumentProps } from "@react-pdf/renderer";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { QuotePdfDocument } from "@/components/pdf/quote-pdf-document";
 
 export async function GET(
   _req: NextRequest,
@@ -75,6 +74,11 @@ export async function GET(
       },
       items: quote.items,
     };
+
+    const [{ renderToBuffer }, { QuotePdfDocument }] = await Promise.all([
+      import("@react-pdf/renderer"),
+      import("@/components/pdf/quote-pdf-document"),
+    ]);
 
     const buffer = await renderToBuffer(
       React.createElement(QuotePdfDocument, { data: pdfData }) as React.ReactElement<DocumentProps>

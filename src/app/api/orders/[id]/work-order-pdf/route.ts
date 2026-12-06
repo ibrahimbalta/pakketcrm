@@ -1,12 +1,11 @@
 import React from "react";
 import { NextRequest, NextResponse } from "next/server";
-import { renderToBuffer, type DocumentProps } from "@react-pdf/renderer";
+import type { DocumentProps } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import { format } from "date-fns";
 import { tr } from "date-fns/locale";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { WorkOrderPdfDocument } from "@/components/pdf/work-order-pdf-document";
 
 export async function GET(
   req: NextRequest,
@@ -34,6 +33,11 @@ export async function GET(
       margin: 1,
       color: { dark: "#17365D", light: "#FFFFFF" },
     });
+
+    const [{ renderToBuffer }, { WorkOrderPdfDocument }] = await Promise.all([
+      import("@react-pdf/renderer"),
+      import("@/components/pdf/work-order-pdf-document"),
+    ]);
 
     const buffer = await renderToBuffer(
       React.createElement(WorkOrderPdfDocument, {

@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     unoptimized: false,
     formats: ["image/avif", "image/webp"],
   },
-  serverExternalPackages: ["sharp", "@react-pdf/renderer"],
+  serverExternalPackages: ["sharp", "@react-pdf/renderer", "pdfkit", "@prisma/client"],
   headers: async () => [
     {
       source: "/(.*)",

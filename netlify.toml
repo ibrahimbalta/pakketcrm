@@ -4,3 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+[functions]
+  external_node_modules = ["pdfkit", "@react-pdf/renderer", "sharp", "@prisma/client"]
+  included_files = ["prisma/dev.db", "node_modules/pdfkit/js/data/**"]
