@@ -731,14 +731,181 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-surface py-8 pb-24 sm:pb-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-muted sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 font-semibold text-ink">
-            <Box className="h-4 w-4 text-secondary" />
-            PAKKETCRM · {new Date().getFullYear()}
+      {/* Enterprise Multi-Column Footer */}
+      <footer className="border-t border-border bg-surface pt-14 pb-28 sm:pb-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+            {/* Brand & Positioning */}
+            <div className="lg:col-span-4 space-y-4">
+              <Link href="/" className="inline-flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-white shadow-sm">
+                  <Box className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="text-base font-extrabold tracking-tight text-ink">
+                    PAKKET<span className="text-secondary">CRM</span>
+                  </span>
+                  <span className="ml-2 rounded-md bg-secondary/10 px-1.5 py-0.5 text-[10px] font-bold text-secondary">
+                    {t.badge}
+                  </span>
+                </div>
+              </Link>
+
+              <p className="text-xs leading-relaxed text-muted max-w-sm">
+                {locale === "en"
+                  ? "The all-in-one B2B CRM, 3D FEFCO costing, roll deckle optimization, and 7-station production platform built exclusively for packaging manufacturers."
+                  : locale === "de"
+                    ? "Die All-in-One-Plattform für B2B-CRM, 3D-FEFCO-Kalkulation, Rollen-Optimierung und 7-Stationen-Produktion — speziell für Verpackungshersteller."
+                    : "Oluklu koli, karton kutu, esnek ambalaj ve etiket üreticileri için geliştirilmiş uçtan uca B2B CRM, 3D FEFCO maliyet, bobin trim optimizasyonu ve 7 istasyonlu üretim platformu."}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-[11px] font-medium text-ink">
+                  <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
+                  {locale === "en"
+                    ? "All Systems Operational"
+                    : locale === "de"
+                      ? "Alle Systeme aktiv"
+                      : "Tüm Sistemler Aktif"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-border bg-bg px-2.5 py-1 text-[11px] font-medium text-muted">
+                  <ShieldCheck className="h-3.5 w-3.5 text-success" />
+                  KVKK · GDPR · SSL
+                </span>
+              </div>
+            </div>
+
+            {/* Product Modules */}
+            <div className="lg:col-span-3 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+                {locale === "en" ? "Platform Modules" : locale === "de" ? "Plattform-Module" : "Platform Modülleri"}
+              </h3>
+              <ul className="space-y-2 text-xs text-muted">
+                <li>
+                  <Link href="/calculator" className="hover:text-secondary transition-colors">
+                    {DICTIONARIES[locale].nav.calculator}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/optimization" className="hover:text-secondary transition-colors">
+                    {DICTIONARIES[locale].nav.optimization}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/quotes" className="hover:text-secondary transition-colors">
+                    {DICTIONARIES[locale].nav.quotes}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/production" className="hover:text-secondary transition-colors">
+                    {DICTIONARIES[locale].nav.production}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/approvals" className="hover:text-secondary transition-colors">
+                    {DICTIONARIES[locale].nav.approvals}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/tooling" className="hover:text-secondary transition-colors">
+                    {DICTIONARIES[locale].nav.tooling}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Industry Solutions */}
+            <div className="lg:col-span-2 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+                {locale === "en" ? "Solutions" : locale === "de" ? "Lösungen" : "Çözümler"}
+              </h3>
+              <ul className="space-y-2 text-xs text-muted">
+                <li>
+                  <a href="#roi" className="hover:text-secondary transition-colors">
+                    {t.navRoi}
+                  </a>
+                </li>
+                <li>
+                  <a href="#workflow" className="hover:text-secondary transition-colors">
+                    {t.navWorkflow}
+                  </a>
+                </li>
+                <li>
+                  <a href="#pricing" className="hover:text-secondary transition-colors">
+                    {t.navPricing}
+                  </a>
+                </li>
+                <li>
+                  <Link href="/portal/demo-bozkurt-portal" className="hover:text-secondary transition-colors">
+                    {t.navPortal}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/inventory" className="hover:text-secondary transition-colors">
+                    {DICTIONARIES[locale].nav.inventory}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Quick Start & Contact */}
+            <div className="lg:col-span-3 space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-ink">
+                {locale === "en" ? "Get Started & Contact" : locale === "de" ? "Start & Kontakt" : "Hızlı Erişim & İletişim"}
+              </h3>
+              <ul className="space-y-2 text-xs text-muted">
+                <li>
+                  <Link href="/dashboard" className="font-semibold text-secondary hover:underline">
+                    {t.openPanelBtn} →
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/register" className="hover:text-secondary transition-colors">
+                    {t.startDemo}
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/login" className="hover:text-secondary transition-colors">
+                    {t.loginBtn}
+                  </Link>
+                </li>
+                <li className="pt-1 text-ink font-medium">info@pakketcrm.com</li>
+                <li className="text-[11px] text-muted">
+                  {locale === "en"
+                    ? "Istanbul · Frankfurt Cloud (EU-Central)"
+                    : locale === "de"
+                      ? "Istanbul · Frankfurt Cloud (EU-Central)"
+                      : "İstanbul · Frankfurt Bulut Altyapısı (EU)"}
+                </li>
+              </ul>
+              <div className="pt-2">
+                <LanguageSwitcher />
+              </div>
+            </div>
           </div>
-          <LanguageSwitcher />
+
+          {/* Bottom Copyright Bar */}
+          <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted sm:flex-row">
+            <p>
+              © {new Date().getFullYear()} PAKKETCRM.{" "}
+              {locale === "en"
+                ? "All rights reserved."
+                : locale === "de"
+                  ? "Alle Rechte vorbehalten."
+                  : "Tüm hakları saklıdır."}
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/settings" className="hover:text-ink transition-colors">
+                {locale === "en" ? "Privacy & Security" : locale === "de" ? "Datenschutz" : "Gizlilik & KVKK"}
+              </Link>
+              <Link href="/settings" className="hover:text-ink transition-colors">
+                {locale === "en" ? "Terms of Service" : locale === "de" ? "AGB" : "Kullanım Koşulları"}
+              </Link>
+              <a href="#modules" className="hover:text-ink transition-colors">
+                {t.navModules}
+              </a>
+            </div>
+          </div>
         </div>
       </footer>
 
