@@ -22,26 +22,29 @@ import {
   Users,
 } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { DICTIONARIES, type Dictionary } from "@/lib/i18n";
 
-const ALL_MOBILE_MODULES = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/customers", label: "Müşteriler", icon: Users },
-  { href: "/calculator", label: "3D & Maliyet", icon: Calculator },
-  { href: "/quotes", label: "Teklifler", icon: FileText },
-  { href: "/orders", label: "Siparişler", icon: Package },
-  { href: "/production", label: "Üretim Panosu", icon: Factory },
-  { href: "/optimization", label: "Fabrika Zekâsı", icon: Cpu },
-  { href: "/approvals", label: "Baskı Onay", icon: FileCheck2 },
-  { href: "/tooling", label: "Bıçak & Klişe", icon: Scissors },
-  { href: "/inventory", label: "Hammadde Stok", icon: Boxes },
-  { href: "/files", label: "Dosyalar", icon: FolderOpen },
-  { href: "/settings", label: "Ayarlar & Fatura", icon: Settings },
-  { href: "/login", label: "Rol Değiştir", icon: LogIn },
+const ALL_MOBILE_MODULES: Array<{ href: string; key: keyof Dictionary["nav"]; icon: React.ComponentType<{ className?: string }> }> = [
+  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/customers", key: "customers", icon: Users },
+  { href: "/calculator", key: "calculator", icon: Calculator },
+  { href: "/quotes", key: "quotes", icon: FileText },
+  { href: "/orders", key: "orders", icon: Package },
+  { href: "/production", key: "production", icon: Factory },
+  { href: "/optimization", key: "optimization", icon: Cpu },
+  { href: "/approvals", key: "approvals", icon: FileCheck2 },
+  { href: "/tooling", key: "tooling", icon: Scissors },
+  { href: "/inventory", key: "inventory", icon: Boxes },
+  { href: "/files", key: "files", icon: FolderOpen },
+  { href: "/settings", key: "settings", icon: Settings },
+  { href: "/login", key: "switchRole", icon: LogIn },
 ];
 
 export function MobileActionDrawer() {
   const router = useRouter();
-  const { mobileActionDrawerOpen, setMobileActionDrawerOpen } = useUIStore();
+  const { mobileActionDrawerOpen, setMobileActionDrawerOpen, locale } = useUIStore();
+  const t = DICTIONARIES[locale].nav;
 
   const go = (href: string) => {
     setMobileActionDrawerOpen(false);
@@ -55,13 +58,16 @@ export function MobileActionDrawer() {
         <Drawer.Content className="fixed bottom-0 left-0 right-0 z-50 flex max-h-[86dvh] flex-col rounded-t-2xl border-t border-border bg-card pt-3 pb-safe shadow-elevated">
           <div className="mx-auto mb-3 h-1.5 w-12 shrink-0 rounded-full bg-muted" />
           <div className="overflow-y-auto scroll-subtle px-5 pb-4 space-y-5">
-            <div>
-              <Drawer.Title className="text-base font-bold text-foreground">
-                Hızlı İşlemler & Tüm Modüller
-              </Drawer.Title>
-              <Drawer.Description className="text-xs text-muted-foreground mt-0.5">
-                PAKKETCRM mobil kontrol merkezi
-              </Drawer.Description>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <Drawer.Title className="text-base font-bold text-foreground">
+                  {t.quickActionsTitle}
+                </Drawer.Title>
+                <Drawer.Description className="text-xs text-muted-foreground mt-0.5">
+                  {t.quickActionsSub}
+                </Drawer.Description>
+              </div>
+              <LanguageSwitcher />
             </div>
 
             {/* Quick Actions */}
@@ -75,8 +81,7 @@ export function MobileActionDrawer() {
                   <UserPlus className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-foreground">Yeni Müşteri</div>
-                  <div className="text-[11px] text-muted-foreground">Firma kartı</div>
+                  <div className="text-xs font-semibold text-foreground">{t.newCustomer}</div>
                 </div>
               </button>
 
@@ -89,8 +94,7 @@ export function MobileActionDrawer() {
                   <FilePlus2 className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-foreground">Yeni Teklif</div>
-                  <div className="text-[11px] text-muted-foreground">Kademeli PDF</div>
+                  <div className="text-xs font-semibold text-foreground">{t.newQuote}</div>
                 </div>
               </button>
 
@@ -103,8 +107,7 @@ export function MobileActionDrawer() {
                   <PackagePlus className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-foreground">Yeni Sipariş</div>
-                  <div className="text-[11px] text-muted-foreground">İş emri aç</div>
+                  <div className="text-xs font-semibold text-foreground">{t.newOrder}</div>
                 </div>
               </button>
 
@@ -117,8 +120,7 @@ export function MobileActionDrawer() {
                   <Calculator className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-foreground">3D & Maliyet</div>
-                  <div className="text-[11px] text-muted-foreground">FEFCO & Fiyat</div>
+                  <div className="text-xs font-semibold text-foreground">{t.calculator}</div>
                 </div>
               </button>
             </div>
@@ -126,7 +128,7 @@ export function MobileActionDrawer() {
             {/* All Modules Grid */}
             <div className="space-y-2.5 border-t border-border pt-4">
               <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Tüm Modüller
+                {t.allModules}
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {ALL_MOBILE_MODULES.map((m) => {
@@ -140,7 +142,7 @@ export function MobileActionDrawer() {
                     >
                       <Icon className="h-5 w-5 text-primary" />
                       <span className="text-[11px] font-medium text-foreground leading-tight">
-                        {m.label}
+                        {t[m.key]}
                       </span>
                     </button>
                   );

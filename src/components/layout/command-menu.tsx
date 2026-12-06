@@ -19,11 +19,13 @@ import {
   Users,
 } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
+import { DICTIONARIES } from "@/lib/i18n";
 
 export function CommandMenu() {
   const router = useRouter();
   const { setTheme, resolvedTheme } = useTheme();
-  const { commandOpen, setCommandOpen } = useUIStore();
+  const { commandOpen, setCommandOpen, locale } = useUIStore();
+  const t = DICTIONARIES[locale].nav;
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -60,7 +62,7 @@ export function CommandMenu() {
             <Search className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
             <Command.Input
               autoFocus
-              placeholder="Sayfa veya işlem ara... (ör. Teklifler, Müşteriler)"
+              placeholder={t.searchPlaceholder}
               className="flex h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -70,11 +72,11 @@ export function CommandMenu() {
 
           <Command.List className="max-h-72 overflow-y-auto scroll-subtle p-2">
             <Command.Empty className="py-6 text-center text-sm text-muted-foreground">
-              Eşleşen sonuç bulunamadı.
+              —
             </Command.Empty>
 
             <Command.Group
-              heading="Modüller"
+              heading={t.allModules}
               className="px-2 py-1 text-xs font-medium text-muted-foreground"
             >
               <Command.Item
@@ -82,68 +84,68 @@ export function CommandMenu() {
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <LayoutDashboard className="h-4 w-4 text-secondary" />
-                <span>Dashboard & Raporlar</span>
+                <span>{t.dashboard}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/customers")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <Users className="h-4 w-4 text-secondary" />
-                <span>Müşteriler</span>
+                <span>{t.customers}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/quotes")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <FileText className="h-4 w-4 text-secondary" />
-                <span>Teklifler & PDF</span>
+                <span>{t.quotes}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/orders")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <Package className="h-4 w-4 text-secondary" />
-                <span>Siparişler</span>
+                <span>{t.orders}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/production")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <Factory className="h-4 w-4 text-secondary" />
-                <span>Üretim İstasyonları Panosu</span>
+                <span>{t.production}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/optimization")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <Cpu className="h-4 w-4 text-secondary" />
-                <span>Fabrika Zekâsı (Trim, Kur, OEE, Palet)</span>
+                <span>{t.optimization}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/approvals")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <FileCheck2 className="h-4 w-4 text-secondary" />
-                <span>Dijital Baskı Onayı & Numune</span>
+                <span>{t.approvals}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/tooling")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <Scissors className="h-4 w-4 text-secondary" />
-                <span>Bıçak & Klişe Arşivi</span>
+                <span>{t.tooling}</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/files")}
                 className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
               >
                 <FolderOpen className="h-4 w-4 text-secondary" />
-                <span>Teknik Çizimler & Dosyalar</span>
+                <span>{t.files}</span>
               </Command.Item>
             </Command.Group>
 
             <Command.Group
-              heading="Görünüm"
+              heading={t.themeSwitch}
               className="mt-2 px-2 py-1 text-xs font-medium text-muted-foreground"
             >
               <Command.Item
@@ -158,7 +160,7 @@ export function CommandMenu() {
                 ) : (
                   <Moon className="h-4 w-4 text-secondary" />
                 )}
-                <span>{resolvedTheme === "dark" ? "Açık Temaya Geç" : "Koyu Temaya Geç"}</span>
+                <span>{t.themeSwitch}</span>
               </Command.Item>
             </Command.Group>
           </Command.List>

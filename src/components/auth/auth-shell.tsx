@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { ArrowLeft, CheckCircle2, Lock, Moon, ShieldCheck, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { useUIStore } from "@/store/ui-store";
+import { DICTIONARIES } from "@/lib/i18n";
 
 interface AuthShellProps {
   badge: string;
@@ -14,6 +17,8 @@ interface AuthShellProps {
 
 export function AuthShell({ badge, mobileSubtitle, children }: AuthShellProps) {
   const { resolvedTheme, setTheme } = useTheme();
+  const locale = useUIStore((s) => s.locale);
+  const t = DICTIONARIES[locale].auth;
 
   return (
     <div className="min-h-screen bg-background text-foreground grid grid-cols-1 lg:grid-cols-12">
@@ -51,20 +56,14 @@ export function AuthShell({ badge, mobileSubtitle, children }: AuthShellProps) {
         {/* Center Value Prop */}
         <div className="relative z-10 space-y-6 my-10">
           <h2 className="text-3xl xl:text-4xl font-bold tracking-tight leading-[1.15]">
-            Tekliften Bıçak İzine, Baskıdan Sevkiyata Tek Merkez.
+            {t.leftHeadline}
           </h2>
           <p className="text-sm text-primary-foreground/80 leading-relaxed max-w-md">
-            Oluklu koli, karton kutu, esnek ambalaj ve etiket üreticileri için kademeli PDF teklif,
-            3D kutu & FEFCO bıçak izi, dijital baskı onayı ve 7 istasyonlu üretim kontrolü.
+            {t.leftSub}
           </p>
 
           <ul className="space-y-3 text-sm">
-            {[
-              "70×100 tabaka yerleşim ve otomatik maliyet hesaplayıcı",
-              "Zaman damgalı dijital müşteri baskı onay portalı",
-              "QR kodlu atölye iş emri fişi ve kısmi sevkiyat takibi",
-              "Firma bazlı %100 izole multi-tenant veri güvenliği",
-            ].map((item) => (
+            {DICTIONARIES[locale].landing.newPoints.map((item) => (
               <li key={item} className="flex items-center gap-2.5 text-primary-foreground/90">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>{item}</span>
@@ -75,11 +74,10 @@ export function AuthShell({ badge, mobileSubtitle, children }: AuthShellProps) {
           {/* Factory Testimonial */}
           <div className="rounded-xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm space-y-2.5">
             <p className="text-xs leading-relaxed text-primary-foreground/90">
-              &ldquo;Teklif hazırlama süremiz 20 dakikadan 2 dakikaya indi. Dijital baskı onayı
-              sayesinde son 6 ayda sıfır hatalı baskı yaşadık.&rdquo;
+              &ldquo;{t.testimonial}&rdquo;
             </p>
             <div className="flex items-center justify-between text-[11px] text-primary-foreground/75">
-              <span className="font-semibold text-white">Ahmet Yılmaz — Genel Müdür</span>
+              <span className="font-semibold text-white">Ahmet Yılmaz</span>
               <span>Anadolu Ambalaj A.Ş.</span>
             </div>
           </div>
@@ -107,33 +105,34 @@ export function AuthShell({ badge, mobileSubtitle, children }: AuthShellProps) {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Ana Sayfaya Dön
+            {t.backHome}
           </Link>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Tema değiştir"
-            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-            className="h-9 w-9"
-          >
-            <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-            <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Theme"
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              className="h-9 w-9"
+            >
+              <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+              <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            </Button>
+          </div>
         </div>
 
         {/* Mobile Native-Style Brand Header */}
         <div className="bg-primary text-primary-foreground px-5 pt-6 pb-12 lg:hidden">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 text-xs text-primary-foreground/85"
             >
               <ArrowLeft className="h-4 w-4" />
-              Ana Sayfa
+              {t.backHome}
             </Link>
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold">
-              {badge}
-            </span>
+            <LanguageSwitcher className="bg-white/10 border-white/20" />
           </div>
           <div className="mt-5 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-primary font-bold text-base shadow-card">

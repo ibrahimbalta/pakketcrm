@@ -49,20 +49,22 @@ import { ErrorState } from "@/components/ui/state-views";
 import { CommandMenu } from "@/components/layout/command-menu";
 import { MobileActionDrawer } from "@/components/layout/mobile-action-drawer";
 import { PakketScroll } from "@/components/ui/pakketcrm-scroll";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
+import { DICTIONARIES, type Dictionary } from "@/lib/i18n";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/customers", label: "Müşteriler", icon: Users },
-  { href: "/calculator", label: "Maliyet Hesaplayıcı", icon: Calculator },
-  { href: "/quotes", label: "Teklifler", icon: FileText },
-  { href: "/orders", label: "Siparişler", icon: Package },
-  { href: "/production", label: "Üretim Panosu", icon: Factory },
-  { href: "/optimization", label: "Fabrika Zekâsı", icon: Cpu },
-  { href: "/approvals", label: "Baskı Onay & Numune", icon: FileCheck2 },
-  { href: "/tooling", label: "Bıçak & Klişe", icon: Scissors },
-  { href: "/inventory", label: "Hammadde & Stok", icon: Boxes },
-  { href: "/files", label: "Dosyalar", icon: FolderOpen },
-  { href: "/settings", label: "Ayarlar & E-Fatura", icon: Settings },
+const NAV_ITEMS: Array<{ href: string; key: keyof Dictionary["nav"]; icon: React.ComponentType<{ className?: string }> }> = [
+  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/customers", key: "customers", icon: Users },
+  { href: "/calculator", key: "calculator", icon: Calculator },
+  { href: "/quotes", key: "quotes", icon: FileText },
+  { href: "/orders", key: "orders", icon: Package },
+  { href: "/production", key: "production", icon: Factory },
+  { href: "/optimization", key: "optimization", icon: Cpu },
+  { href: "/approvals", key: "approvals", icon: FileCheck2 },
+  { href: "/tooling", key: "tooling", icon: Scissors },
+  { href: "/inventory", key: "inventory", icon: Boxes },
+  { href: "/files", key: "files", icon: FolderOpen },
+  { href: "/settings", key: "settings", icon: Settings },
 ];
 
 interface SessionResponse {
@@ -89,7 +91,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     toggleSidebar,
     setCommandOpen,
     setMobileActionDrawerOpen,
+    locale,
   } = useUIStore();
+  const t = DICTIONARIES[locale].nav;
 
   const { data: sessionData } = useQuery<SessionResponse>({
     queryKey: ["session"],
@@ -181,6 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="space-y-1 p-3">
             {visibleNavItems.map((item) => {
               const Icon = item.icon;
+              const label = t[item.key];
               const active =
                 item.href === "/dashboard"
                   ? pathname === "/dashboard"
@@ -200,7 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  {!sidebarCollapsed && <span className="truncate">{label}</span>}
                 </Link>
               );
 
@@ -208,7 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 return (
                   <Tooltip key={item.href}>
                     <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
-                    <TooltipContent side="right">{item.label}</TooltipContent>
+                    <TooltipContent side="right">{label}</TooltipContent>
                   </Tooltip>
                 );
               }
@@ -228,7 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               </div>
               <p className="mt-1 text-[11px] text-muted-foreground">
-                İzole firma çalışma alanı
+                {t.isolatedWorkspace}
               </p>
             </div>
           </div>
@@ -256,7 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <span className="flex items-center gap-2">
                 <Search className="h-3.5 w-3.5" />
-                <span>Ara veya komuta git...</span>
+                <span>{t.searchPlaceholder}</span>
               </span>
               <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium">
                 Ctrl K
@@ -287,22 +292,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
-                <DropdownMenuLabel>Aktif Firma (Multi-Tenant)</DropdownMenuLabel>
+                <DropdownMenuLabel>{t.activeTenant}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {(sessionData?.tenants || []).map((t) => (
+                {(sessionData?.tenants || []).map((tenant) => (
                   <DropdownMenuItem
-                    key={t.id}
-                    onClick={() => handleSwitchTenant(t.slug, t.name)}
+                    key={tenant.id}
+                    onClick={() => handleSwitchTenant(tenant.slug, tenant.name)}
                     className="flex items-center justify-between"
                   >
-                    <span className="truncate">{t.name}</span>
-                    {sessionData?.user?.tenantId === t.id && (
-                      <span className="text-[10px] font-semibold text-brand-success">Aktif</span>
+                    <span className="truncate">{tenant.name}</span>
+                    {sessionData?.user?.tenantId === tenant.id && (
+                      <span className="text-[10px] font-semibold text-brand-success">●</span>
                     )}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
+
+            {/* Language Switcher (TR / EN / DE) */}
+            <LanguageSwitcher className="hidden sm:inline-flex" />
 
             {/* Theme Toggle */}
             <Tooltip>
@@ -311,14 +319,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   variant="ghost"
                   size="icon"
                   onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-                  aria-label="Tema değiştir"
+                  aria-label={t.themeSwitch}
                   className="h-9 w-9"
                 >
                   <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                   <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Açık / Koyu Tema</TooltipContent>
+              <TooltipContent>{t.themeSwitch}</TooltipContent>
             </Tooltip>
 
             {/* User Avatar Dropdown -> Role Switch / Logout */}
@@ -359,13 +367,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuItem asChild>
                   <Link href="/login">
                     <Users className="h-3.5 w-3.5" />
-                    Rol Değiştir / Giriş
+                    {t.switchRole}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/register">
                     <UserPlus className="h-3.5 w-3.5" />
-                    Yeni Firma Kaydı
+                    {t.newCompany}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -379,7 +387,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   }}
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Çıkış Yap
+                  {t.logout}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -408,8 +416,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className="fixed bottom-0 left-0 right-0 z-40 flex md:hidden items-center justify-around border-t border-border bg-card/95 px-1 pt-1.5 pb-safe backdrop-blur shadow-elevated"
       >
         {[
-          { href: "/dashboard", label: "Panel", icon: LayoutDashboard },
-          { href: "/production", label: "Üretim", icon: Factory },
+          { href: "/dashboard", label: t.mobilePanel, icon: LayoutDashboard },
+          { href: "/production", label: t.mobileProd, icon: Factory },
         ].map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -448,17 +456,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         >
           <FileText className="h-5 w-5" />
-          <span>Teklifler</span>
+          <span>{t.mobileQuotes}</span>
         </Link>
 
         <button
           type="button"
           onClick={() => setMobileActionDrawerOpen(true)}
-          aria-label="Tüm modülleri aç"
+          aria-label={t.allModules}
           className="flex flex-col items-center gap-0.5 rounded-lg px-3 py-1.5 text-[11px] font-medium min-w-[60px] text-muted-foreground active:text-primary"
         >
           <Menu className="h-5 w-5" />
-          <span>Menü</span>
+          <span>{t.mobileMenu}</span>
         </button>
       </nav>
 

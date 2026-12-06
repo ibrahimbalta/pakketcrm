@@ -42,6 +42,8 @@ import {
   QuoteStatusBadge,
 } from "@/components/ui/state-views";
 import { formatCurrency, formatNumber } from "@/lib/utils";
+import { useUIStore } from "@/store/ui-store";
+import { DICTIONARIES } from "@/lib/i18n";
 
 const CHART_COLORS = ["#17365D", "#2878C8", "#16A36A", "#E99A25", "#68758A", "#D94B4B"];
 
@@ -126,6 +128,9 @@ function DashboardSkeleton() {
 }
 
 export function DashboardView() {
+  const locale = useUIStore((s) => s.locale);
+  const t = DICTIONARIES[locale].dashboard;
+
   const { data, isLoading, isError, refetch } = useQuery<DashboardData>({
     queryKey: ["dashboard"],
     queryFn: async () => {
@@ -158,30 +163,30 @@ export function DashboardView() {
 
   const kpiCards = [
     {
-      label: "Toplam Satış Hacmi",
+      label: t.totalRevenue,
       value: formatCurrency(data.kpis.totalRevenue),
-      sub: `${formatNumber(data.kpis.totalOrdersCount)} geçerli sipariş`,
+      sub: `${formatNumber(data.kpis.totalOrdersCount)}`,
       icon: TrendingUp,
       accent: "text-primary bg-primary/10",
     },
     {
-      label: "Aktif Siparişler",
+      label: t.activeOrders,
       value: formatNumber(data.kpis.activeOrdersCount),
-      sub: "Üretim & sevkiyat sürecinde",
+      sub: t.orderStatuses,
       icon: Package,
       accent: "text-secondary bg-secondary/10",
     },
     {
-      label: "Teklif Dönüşüm Oranı",
+      label: t.conversionRate,
       value: `%${data.kpis.conversionRate}`,
-      sub: `${data.kpis.acceptedQuotesCount} / ${data.kpis.totalQuotesCount} teklif onaylandı`,
+      sub: `${data.kpis.acceptedQuotesCount} / ${data.kpis.totalQuotesCount}`,
       icon: FileCheck2,
       accent: "text-brand-success bg-brand-success/10",
     },
     {
-      label: "Aktif Müşteriler",
+      label: t.activeCustomers,
       value: formatNumber(data.kpis.activeCustomersCount),
-      sub: `Toplam ${formatNumber(data.kpis.totalCustomersCount)} kayıtlı firma`,
+      sub: `${formatNumber(data.kpis.totalCustomersCount)}`,
       icon: Users,
       accent: "text-brand-warning bg-brand-warning/15",
     },
@@ -194,18 +199,18 @@ export function DashboardView() {
         <div>
           <Breadcrumb items={[{ label: "PAKKETCRM" }, { label: "Dashboard" }]} />
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            Yönetici Özeti & Raporlar
+            {t.title}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Satış performansı, teklif dönüşümü ve ambalaj üretim metrikleri.
+            {t.subtitle}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="/quotes?new=1">Yeni Teklif</Link>
+            <Link href="/quotes?new=1">{t.newQuote}</Link>
           </Button>
           <Button asChild size="sm">
-            <Link href="/orders?new=1">Yeni Sipariş</Link>
+            <Link href="/orders?new=1">{t.newOrder}</Link>
           </Button>
         </div>
       </div>
@@ -246,18 +251,18 @@ export function DashboardView() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="border-l-4 border-l-brand-success">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Kârlılık & Üretim Kalitesi</CardTitle>
-            <CardDescription>Tahmini net kâr marjı, fire ve bekleyen onaylar</CardDescription>
+            <CardTitle className="text-sm">{t.profitabilityTitle}</CardTitle>
+            <CardDescription>{t.profitabilitySub}</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-md bg-muted/50 p-2.5">
-              <div className="text-[11px] text-muted-foreground">Net Kâr Marjı</div>
+              <div className="text-[11px] text-muted-foreground">{t.netMargin}</div>
               <div className="text-lg font-bold tabular-nums text-brand-success">
                 %{data.kpis.netMarginPct ?? 0}
               </div>
             </div>
             <div className="rounded-md bg-muted/50 p-2.5">
-              <div className="text-[11px] text-muted-foreground">Ort. Üretim Firesi</div>
+              <div className="text-[11px] text-muted-foreground">{t.avgWaste}</div>
               <div className="text-lg font-bold tabular-nums text-foreground">
                 %{data.kpis.avgWasteRate ?? 0}
               </div>
@@ -266,18 +271,18 @@ export function DashboardView() {
               href="/approvals"
               className="rounded-md border border-border p-2.5 hover:bg-accent transition-colors"
             >
-              <div className="text-[11px] text-muted-foreground">Bekleyen Baskı Onayı</div>
+              <div className="text-[11px] text-muted-foreground">{t.pendingProofs}</div>
               <div className="text-sm font-semibold tabular-nums text-primary">
-                {data.kpis.pendingProofsCount ?? 0} iş
+                {data.kpis.pendingProofsCount ?? 0}
               </div>
             </Link>
             <Link
               href="/approvals"
               className="rounded-md border border-border p-2.5 hover:bg-accent transition-colors"
             >
-              <div className="text-[11px] text-muted-foreground">Geciken Numune Takibi</div>
+              <div className="text-[11px] text-muted-foreground">{t.overdueSamples}</div>
               <div className="text-sm font-semibold tabular-nums text-brand-warning">
-                {data.kpis.overdueSamplesCount ?? 0} numune
+                {data.kpis.overdueSamplesCount ?? 0}
               </div>
             </Link>
           </CardContent>
@@ -288,9 +293,9 @@ export function DashboardView() {
             <div>
               <CardTitle className="text-sm flex items-center gap-1.5">
                 <RefreshCw className="h-4 w-4 text-secondary" />
-                Tekrar Sipariş Hatırlatıcısı
+                {t.reorderTitle}
               </CardTitle>
-              <CardDescription>Sipariş periyodu yaklaşan aktif müşteriler</CardDescription>
+              <CardDescription>{t.reorderSub}</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -323,9 +328,9 @@ export function DashboardView() {
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-1.5">
               <AlertTriangle className="h-4 w-4 text-brand-danger" />
-              Vadesi Geçmiş Riskli Hesaplar
+              {t.riskTitle}
             </CardTitle>
-            <CardDescription>Yeni sipariş öncesi tahsilat kontrolü gereken firmalar</CardDescription>
+            <CardDescription>{t.riskSub}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {(data.riskAccounts || []).length === 0 ? (
@@ -353,7 +358,7 @@ export function DashboardView() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Aylık Satış Grafiği</CardTitle>
+            <CardTitle>{t.monthlySales}</CardTitle>
             <CardDescription>Son 6 aylık onaylı sipariş cirosu (TL)</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
@@ -395,7 +400,7 @@ export function DashboardView() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Teklif Dönüşüm Oranı</CardTitle>
+            <CardTitle>{t.quoteConversion}</CardTitle>
             <CardDescription>Gönderilen vs. onaylanan teklifler ve dönüşüm (%)</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
@@ -445,7 +450,7 @@ export function DashboardView() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader>
-            <CardTitle>Sipariş Durumları</CardTitle>
+            <CardTitle>{t.orderStatuses}</CardTitle>
             <CardDescription>Aktif ve tamamlanan sipariş dağılımı</CardDescription>
           </CardHeader>
           <CardContent className="h-64">
@@ -482,7 +487,7 @@ export function DashboardView() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Müşteri Kazanım Grafiği</CardTitle>
+            <CardTitle>{t.customerAcquisition}</CardTitle>
             <CardDescription>Aylık yeni ve toplam firma büyümesi</CardDescription>
           </CardHeader>
           <CardContent className="h-64">
@@ -528,7 +533,7 @@ export function DashboardView() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Ürün Kategorisi Dağılımı</CardTitle>
+            <CardTitle>{t.categoryDist}</CardTitle>
             <CardDescription>Ambalaj kategorisine göre ciro (TL)</CardDescription>
           </CardHeader>
           <CardContent className="h-64">
@@ -573,12 +578,12 @@ export function DashboardView() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
             <div>
-              <CardTitle>Son Siparişler</CardTitle>
-              <CardDescription>Güncel üretim ve sevkiyat akışı</CardDescription>
+              <CardTitle>{t.recentOrders}</CardTitle>
+              <CardDescription>{t.orderStatuses}</CardDescription>
             </div>
             <Button asChild variant="ghost" size="sm">
               <Link href="/orders" className="gap-1">
-                Tümü <ArrowRight className="h-3.5 w-3.5" />
+                {t.viewAll} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
           </CardHeader>
@@ -616,12 +621,12 @@ export function DashboardView() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
             <div>
-              <CardTitle>Son Teklifler</CardTitle>
-              <CardDescription>Müşterilere sunulan son ambalaj teklifleri</CardDescription>
+              <CardTitle>{t.recentQuotes}</CardTitle>
+              <CardDescription>{t.quoteConversion}</CardDescription>
             </div>
             <Button asChild variant="ghost" size="sm">
               <Link href="/quotes" className="gap-1">
-                Tümü <ArrowRight className="h-3.5 w-3.5" />
+                {t.viewAll} <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </Button>
           </CardHeader>

@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { Building2, Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
 import { formatPhoneMask } from "@/lib/utils";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { useUIStore } from "@/store/ui-store";
+import { DICTIONARIES } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,6 +32,8 @@ function getPasswordStrength(pw: string): { score: number; label: string; color:
 export default function RegisterPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const locale = useUIStore((s) => s.locale);
+  const t = DICTIONARIES[locale].auth;
 
   const [companyName, setCompanyName] = useState("");
   const [sector, setSector] = useState("Oluklu Koli & Karton Kutu");
@@ -76,18 +80,18 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      badge="14 Gün Ücretsiz"
-      mobileSubtitle="İzole firma çalışma alanınızı 1 dakikada kurun"
+      badge={t.registerBadge}
+      mobileSubtitle={t.registerSub}
     >
       <Card className="rounded-2xl shadow-elevated border-border">
         <CardHeader className="pb-4">
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="text-xl font-bold flex items-center gap-2">
               <Building2 className="h-5 w-5 text-secondary" />
-              Firma Hesabı Oluştur
+              {t.registerTitle}
             </CardTitle>
             <span className="inline-flex items-center gap-1 rounded-full bg-brand-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-success">
-              <Sparkles className="h-3 w-3" /> Fabrika Paketi
+              <Sparkles className="h-3 w-3" /> {t.registerBadge}
             </span>
           </div>
           <CardDescription>

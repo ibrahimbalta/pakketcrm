@@ -16,6 +16,8 @@ import {
   Users,
 } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { useUIStore } from "@/store/ui-store";
+import { DICTIONARIES } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -56,6 +58,8 @@ const DEMO_ROLES = [
 export default function LoginPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const locale = useUIStore((s) => s.locale);
+  const t = DICTIONARIES[locale].auth;
 
   const [email, setEmail] = useState("admin@anadoluambalaj.com.tr");
   const [password, setPassword] = useState("Pakket2026!");
@@ -96,14 +100,14 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      badge="Güvenli Giriş"
-      mobileSubtitle="Firma çalışma alanınıza güvenli giriş yapın"
+      badge={t.loginBadge}
+      mobileSubtitle={t.loginSub}
     >
       <Card className="rounded-2xl shadow-elevated border-border">
         <CardHeader className="pb-4">
-          <CardTitle className="text-xl font-bold">Hesabınıza Giriş Yapın</CardTitle>
+          <CardTitle className="text-xl font-bold">{t.loginTitle}</CardTitle>
           <CardDescription>
-            Kurumsal e-posta ve şifrenizle oturum açın veya tek dokunuşla demo rolleri test edin.
+            {t.loginSub}
           </CardDescription>
         </CardHeader>
 
