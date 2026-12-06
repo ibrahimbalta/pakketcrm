@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Command } from "cmdk";
 import {
+  Cpu,
   Factory,
   FileCheck2,
   FileText,
@@ -110,6 +111,13 @@ export function CommandMenu() {
               >
                 <Factory className="h-4 w-4 text-secondary" />
                 <span>Üretim İstasyonları Panosu</span>
+              </Command.Item>
+              <Command.Item
+                onSelect={() => navigate("/optimization")}
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-foreground aria-selected:bg-accent"
+              >
+                <Cpu className="h-4 w-4 text-secondary" />
+                <span>Fabrika Zekâsı (Trim, Kur, OEE, Palet)</span>
               </Command.Item>
               <Command.Item
                 onSelect={() => navigate("/approvals")}

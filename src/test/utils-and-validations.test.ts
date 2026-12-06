@@ -13,6 +13,11 @@ import {
   verifySessionToken,
 } from "@/lib/auth";
 import { calculatePackagingCost } from "@/lib/packaging-cost";
+import {
+  calculatePalletLoading,
+  evaluateQuoteMarginImpact,
+  optimizeDeckle,
+} from "@/lib/packaging-intelligence";
 import { canAccessRoute, canViewProfitability } from "@/lib/rbac";
 
 describe("PAKKETCRM Formatters & Input Masks", () => {
@@ -150,7 +155,41 @@ describe("Packaging Cost Calculator & RBAC", () => {
     expect(canViewProfitability("ADMIN")).toBe(true);
     expect(canViewProfitability("OPERATIONS")).toBe(false);
     expect(canAccessRoute("OPERATIONS", "/production")).toBe(true);
+    expect(canAccessRoute("OPERATIONS", "/optimization")).toBe(true);
     expect(canAccessRoute("OPERATIONS", "/settings")).toBe(false);
     expect(canAccessRoute("OPERATIONS", "/quotes")).toBe(false);
+  });
+
+  it("optimizes master roll deckle combinations to minimize trim waste", () => {
+    const plans = optimizeDeckle([
+      { id: "1", label: "Koli A", blankWidthCm: 64 },
+      { id: "2", label: "Koli B", blankWidthCm: 48 },
+      { id: "3", label: "Koli C", blankWidthCm: 52 },
+    ]);
+    expect(plans.length).toBeGreaterThan(0);
+    expect(plans[0].trimWastePct).toBeLessThan(10);
+    expect(plans[0].usedWidthCm).toBeLessThanOrEqual(plans[0].rollWidthCm);
+  });
+
+  it("calculates Euro Pallet & TIR loading and flags FX margin risks", () => {
+    const pallet = calculatePalletLoading({
+      boxWidthMm: 400,
+      boxLengthMm: 300,
+      boxHeightMm: 250,
+      foldedThicknessMm: 7,
+      quantity: 5000,
+      palletType: "EURO_800x1200",
+      maxStackHeightMm: 1800,
+    });
+    expect(pallet.boxesPerPallet).toBeGreaterThan(100);
+    expect(pallet.totalPallets).toBeGreaterThanOrEqual(1);
+
+    const risks = evaluateQuoteMarginImpact(
+      [{ id: "q1", quoteNumber: "TKL-1", title: "Koli", customerName: "Test", totalAmount: 100000 }],
+      15,
+      18
+    );
+    expect(risks[0].isAtRisk).toBe(true);
+    expect(risks[0].recommendedTotal).toBeGreaterThan(100000);
   });
 });

@@ -6,6 +6,7 @@ import { Drawer } from "vaul";
 import {
   Boxes,
   Calculator,
+  Cpu,
   Factory,
   FileCheck2,
   FilePlus2,
@@ -29,6 +30,7 @@ const ALL_MOBILE_MODULES = [
   { href: "/quotes", label: "Teklifler", icon: FileText },
   { href: "/orders", label: "Siparişler", icon: Package },
   { href: "/production", label: "Üretim Panosu", icon: Factory },
+  { href: "/optimization", label: "Fabrika Zekâsı", icon: Cpu },
   { href: "/approvals", label: "Baskı Onay", icon: FileCheck2 },
   { href: "/tooling", label: "Bıçak & Klişe", icon: Scissors },
   { href: "/inventory", label: "Hammadde Stok", icon: Boxes },

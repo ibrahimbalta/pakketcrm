@@ -30,6 +30,7 @@ export function canAccessRoute(role: string | undefined | null, href: string): b
   if (r === "OPERATIONS") {
     return [
       "/production",
+      "/optimization",
       "/tooling",
       "/inventory",
       "/approvals",
