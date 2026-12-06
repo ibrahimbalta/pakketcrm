@@ -1,0 +1,321 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  taxNumber          String
+  taxOffice          String
+  phone              String
+  email              String
+  address            String
+  website            String?
+  plan               String   @default("FABRIKA") // ATOLYE | FABRIKA | KURUMSAL
+  maxUsers           Int      @default(20)
+  subscriptionStatus String   @default("ACTIVE") // ACTIVE | TRIAL
+  integrationsJson   String? // JSON config for e-invoice, SMTP, WhatsApp, S3
+  createdAt          DateTime @default(now())
+
+  users          User[]
+  customers      Customer[]
+  products       Product[]
+  quotes         Quote[]
+  orders         Order[]
+  attachments    Attachment[]
+  dieToolings    DieTooling[]
+  artworkProofs  ArtworkProof[]
+  sampleRequests SampleRequest[]
+  rawMaterials   RawMaterial[]
+}
+
+model User {
+  id           String   @id @default(cuid())
+  tenantId     String
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   @default("SALES") // ADMIN | SALES | OPERATIONS
+  createdAt    DateTime @default(now())
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  attachments Attachment[]
+
+  @@index([tenantId])
+}
+
+model Customer {
+  id               String    @id @default(cuid())
+  tenantId         String
+  companyName      String
+  contactName      String
+  email            String
+  phone            String
+  taxNumber        String?
+  taxOffice        String?
+  city             String?
+  address          String?
+  sector           String    @default("Gıda & İçecek")
+  status           String    @default("ACTIVE") // ACTIVE | LEAD | INACTIVE
+  portalToken      String?   @unique
+  reorderCycleDays Int?      @default(45)
+  creditLimit      Float?    @default(250000)
+  overdueBalance   Float     @default(0)
+  lastOrderDate    DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  quotes         Quote[]
+  orders         Order[]
+  attachments    Attachment[]
+  dieToolings    DieTooling[]
+  artworkProofs  ArtworkProof[]
+  sampleRequests SampleRequest[]
+
+  @@index([tenantId])
+  @@index([tenantId, status])
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  tenantId    String
+  sku         String
+  name        String
+  category    String
+  widthMm     Float
+  lengthMm    Float
+  heightMm    Float
+  unit        String   @default("mm")
+  material    String
+  unitPrice   Float
+  minOrderQty Int      @default(500)
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, sku])
+  @@index([tenantId])
+}
+
+model RawMaterial {
+  id            String   @id @default(cuid())
+  tenantId      String
+  code          String
+  name          String
+  category      String   @default("KAGIT_TABAKA") // KAGIT_TABAKA | OLUKLU_LEVHA | BOBIN_FILM | MUREKKEP_LAK | YAPISTIRICI
+  unit          String   @default("kg") // kg | m2 | adet | rulo
+  currentStock  Float    @default(0)
+  minStock      Float    @default(100)
+  unitCost      Float    @default(0)
+  supplierName  String
+  supplierPhone String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model DieTooling {
+  id            String   @id @default(cuid())
+  tenantId      String
+  customerId    String
+  code          String
+  type          String   @default("BICAK") // BICAK | KLISE
+  name          String
+  widthMm       Float
+  lengthMm      Float
+  heightMm      Float
+  unit          String   @default("mm")
+  shelfLocation String
+  usageCount    Int      @default(1)
+  costAmount    Float    @default(0)
+  status        String   @default("ACTIVE") // ACTIVE | MAINTENANCE | ARCHIVED
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orders   Order[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+}
+
+model Quote {
+  id              String   @id @default(cuid())
+  tenantId        String
+  quoteNumber     String
+  customerId      String
+  title           String
+  status          String   @default("DRAFT") // DRAFT | SENT | ACCEPTED | REJECTED | EXPIRED
+  subtotal        Float
+  toolingFee      Float    @default(0)
+  isRepeatOrder   Boolean  @default(false)
+  tierOptionsJson String?
+  taxRate         Float    @default(20)
+  taxAmount       Float
+  totalAmount     Float
+  currency        String   @default("TRY")
+  validUntil      DateTime
+  deliveryTerms   String   @default("10-14 iş günü, fabrika teslim")
+  paymentTerms    String   @default("%50 peşin, %50 teslimatta")
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer       Customer        @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  items          QuoteItem[]
+  orders         Order[]
+  attachments    Attachment[]
+  artworkProofs  ArtworkProof[]
+  sampleRequests SampleRequest[]
+
+  @@unique([tenantId, quoteNumber])
+  @@index([tenantId])
+  @@index([tenantId, status])
+}
+
+model QuoteItem {
+  id            String @id @default(cuid())
+  quoteId       String
+  productName   String
+  category      String
+  widthMm       Float
+  lengthMm      Float
+  heightMm      Float
+  dimensionUnit String @default("mm")
+  material      String
+  printColors   String @default("CMYK + Lak")
+  quantity      Int
+  unitPrice     Float
+  lineTotal     Float
+
+  quote Quote @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+
+  @@index([quoteId])
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  tenantId        String
+  orderNumber     String
+  customerId      String
+  quoteId         String?
+  dieToolingId    String?
+  title           String
+  status          String   @default("PENDING") // PENDING | IN_PRODUCTION | QUALITY_CHECK | SHIPPED | DELIVERED | CANCELLED
+  productionStage String   @default("GRAFIK_ONAY")
+  totalAmount     Float
+  estimatedCost   Float    @default(0)
+  quantity        Int      @default(1000)
+  shippedQuantity Int      @default(0)
+  wasteRate       Float    @default(0)
+  category        String   @default("Oluklu Koli")
+  dueDate         DateTime
+  trackingCode    String?
+  invoiceStatus   String   @default("NOT_INVOICED") // NOT_INVOICED | DRAFT_EFATURA | SENT_EFATURA
+  invoiceNumber   String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  quote         Quote?         @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  dieTooling    DieTooling?    @relation(fields: [dieToolingId], references: [id], onDelete: SetNull)
+  attachments   Attachment[]
+  artworkProofs ArtworkProof[]
+
+  @@unique([tenantId, orderNumber])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, productionStage])
+}
+
+model ArtworkProof {
+  id             String    @id @default(cuid())
+  tenantId       String
+  customerId     String
+  quoteId        String?
+  orderId        String?
+  title          String
+  version        String    @default("v1")
+  approvalToken  String    @unique
+  status         String    @default("PENDING_APPROVAL")
+  dimensionsText String
+  printSpecs     String
+  approvedByName String?
+  approvedAt     DateTime?
+  revisionNotes  String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  quote    Quote?   @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  order    Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+}
+
+model SampleRequest {
+  id             String    @id @default(cuid())
+  tenantId       String
+  customerId     String
+  quoteId        String?
+  sampleNumber   String
+  title          String
+  sampleType     String    @default("KESIM_NUMUNESI")
+  dimensionsText String
+  status         String    @default("PREPARING")
+  carrier        String?
+  trackingCode   String?
+  sentAt         DateTime?
+  followUpDate   DateTime
+  notes          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  quote    Quote?   @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, sampleNumber])
+  @@index([tenantId])
+}
+
+model Attachment {
+  id           String   @id @default(cuid())
+  tenantId     String
+  customerId   String?
+  quoteId      String?
+  orderId      String?
+  originalName String
+  storedName   String
+  mimeType     String
+  sizeBytes    Int
+  category     String   @default("TECHNICAL_DRAWING")
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  quote      Quote?    @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  order      Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  uploadedBy User?     @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+}

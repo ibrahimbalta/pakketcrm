@@ -1,0 +1,195 @@
+@import "overlayscrollbars/overlayscrollbars.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* PAKKETCRM Official Design System Tokens */
+    --background: 216 33% 97%; /* #F5F7FA */
+    --foreground: 221 38% 15%; /* #172033 */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 221 38% 15%; /* #172033 */
+    --popover: 0 0% 100%;
+    --popover-foreground: 221 38% 15%;
+    --primary: 213 60% 23%; /* #17365D */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 67% 47%; /* #2878C8 */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 214 24% 93%;
+    --muted-foreground: 217 14% 47%; /* #68758A */
+    --accent: 213 40% 94%;
+    --accent-foreground: 213 60% 23%;
+    --destructive: 0 65% 57%; /* #D94B4B */
+    --destructive-foreground: 0 0% 100%;
+    --success: 156 76% 36%; /* #16A36A */
+    --success-foreground: 0 0% 100%;
+    --warning: 36 82% 53%; /* #E99A25 */
+    --warning-foreground: 221 38% 15%;
+    --border: 214 22% 88%;
+    --input: 214 22% 86%;
+    --ring: 210 67% 47%; /* #2878C8 */
+    --radius: 0.5rem;
+
+    /* Modern Scrollbar System - Light Theme */
+    --scrollbar-track: #F5F7FA;
+    --scrollbar-thumb: #CBD3DF;
+    --scrollbar-thumb-hover: #8FA0B7;
+    --scrollbar-thumb-active: #64748B;
+  }
+
+  .dark {
+    --background: 222 36% 9%;
+    --foreground: 210 25% 95%;
+    --card: 222 32% 12%;
+    --card-foreground: 210 25% 95%;
+    --popover: 222 32% 12%;
+    --popover-foreground: 210 25% 95%;
+    --primary: 210 72% 56%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 213 55% 32%;
+    --secondary-foreground: 210 25% 96%;
+    --muted: 222 25% 18%;
+    --muted-foreground: 215 16% 65%;
+    --accent: 222 25% 20%;
+    --accent-foreground: 210 25% 96%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 156 70% 42%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 82% 55%;
+    --warning-foreground: 222 36% 9%;
+    --border: 222 22% 20%;
+    --input: 222 22% 22%;
+    --ring: 210 72% 56%;
+
+    /* Modern Scrollbar System - Dark Theme */
+    --scrollbar-track: #182235;
+    --scrollbar-thumb: #46546A;
+    --scrollbar-thumb-hover: #64748B;
+    --scrollbar-thumb-active: #94A3B8;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased selection:bg-secondary/20 selection:text-primary overflow-x-hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  button,
+  a,
+  select,
+  input {
+    touch-action: manipulation;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* ==========================================================================
+   PAKKETCRM Global Minimalist Scrollbar System
+   ========================================================================== */
+@media (pointer: fine) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+    transition: background-color 150ms ease;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    background-color: var(--scrollbar-thumb-active);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* Native touch momentum on mobile/tablet without custom scrollbar clutter */
+@media (pointer: coarse) {
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Accessibility: respect user reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scroll container utility classes */
+.scroll-subtle {
+  overscroll-behavior: contain;
+}
+
+.scroll-table {
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Custom PAKKETCRM OverlayScrollbars theme (Sidebar & Panels) */
+.os-theme-pakketcrm {
+  --os-size: 6px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 999px;
+  --os-track-bg: transparent;
+  --os-track-bg-hover: transparent;
+  --os-track-bg-active: transparent;
+  --os-handle-border-radius: 999px;
+  --os-handle-bg: var(--scrollbar-thumb);
+  --os-handle-bg-hover: var(--scrollbar-thumb-hover);
+  --os-handle-bg-active: var(--scrollbar-thumb-active);
+  --os-handle-min-size: 32px;
+  --os-handle-interactive-area-offset: 4px;
+}
+
+/* Smooth focus ring for WCAG 2.2 AA keyboard navigation */
+:focus-visible {
+  @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+}
